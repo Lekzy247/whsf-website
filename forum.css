@@ -1875,3 +1875,9 @@ html:root body.fm-app :is(.fm-text-btn, .fm-link, main.fm .hp-btn) { font-weight
   .fm-today li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .fm-today-actions { gap: 20px; }
 }
+
+/* Questions on the public page */
+.fm-faq { max-width: 860px; }
+.fm-faq details { border-bottom: 1px solid var(--wx-line); }
+.fm-faq summary { padding: 14px 0; color: var(--wx-ink); font-size: 17px; font-weight: 600; cursor: pointer; }
+.fm-faq p { margin: 0 0 16px; max-width: 70ch; line-height: 1.6; }

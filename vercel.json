@@ -124,6 +124,11 @@
   ],
   "redirects": [
     {
+      "source": "/forum",
+      "destination": "/forum.html",
+      "permanent": true
+    },
+    {
       "source": "/whsf-website",
       "destination": "/",
       "permanent": true

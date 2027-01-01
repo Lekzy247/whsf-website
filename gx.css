@@ -388,3 +388,12 @@
 
 /* four story cards: two by two on wide screens */
 @media (min-width: 981px) { .hp-stories.hp-stories-4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Home: WHSF Forum section */
+.hp-forum { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 56px; align-items: center; }
+.hp-forum h2 { margin: 0 0 12px; }
+.hp-forum p { max-width: 60ch; }
+.hp-forum ul { margin: 0; padding: 0; list-style: none; }
+.hp-forum li { padding: 16px 0; border-bottom: 1px solid #eedde4; line-height: 1.5; }
+.hp-forum li:last-child { border-bottom: 0; }
+@media (max-width: 760px) { .hp-forum { grid-template-columns: minmax(0, 1fr); } }
