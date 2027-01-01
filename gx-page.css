@@ -414,5 +414,7 @@
 .gx-align dt { color: var(--wx-wine-deep); font-size: 17px; font-weight: 700; }
 .gx-align dd { margin: 0; color: #66575f; font-size: 15px; line-height: 1.55; }
 .gx-align dd strong { color: var(--wx-ink); }
+.gx-align .gx-align-themes > div { grid-template-columns: 1fr; gap: 2px; }
+.gx-align .gx-align-themes dt { color: var(--wx-ink); font-size: 15px; }
 @media (max-width: 980px) { .gx-facts { grid-template-columns: 1fr 1fr; } .gx-align { grid-template-columns: 1fr; gap: 36px; } }
 @media (max-width: 640px) { .gx-facts { grid-template-columns: 1fr; } }
