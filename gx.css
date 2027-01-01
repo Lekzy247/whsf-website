@@ -397,3 +397,10 @@
 .hp-forum li { padding: 16px 0; border-bottom: 1px solid #eedde4; line-height: 1.5; }
 .hp-forum li:last-child { border-bottom: 0; }
 @media (max-width: 760px) { .hp-forum { grid-template-columns: minmax(0, 1fr); } }
+
+/* Home: scam alert */
+.hp-scam { display: flex; gap: 24px 40px; align-items: center; justify-content: space-between; padding: 28px 32px; border: 1px solid #f3dca4; border-radius: 20px; background: #fff8e6; }
+.hp-scam h2 { margin: 0 0 6px; }
+.hp-scam p { max-width: 62ch; margin: 0; color: #5d4630; line-height: 1.6; }
+.hp-scam .hp-btn { flex: none; }
+@media (max-width: 760px) { .hp-scam { flex-direction: column; align-items: flex-start; padding: 24px 20px; } }
