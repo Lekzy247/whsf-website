@@ -401,3 +401,20 @@
 /* Two-card rows (e.g. Impact areas) */
 .gx-cards.gx-cards-2 { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 620px) { .gx-cards.gx-cards-2 { grid-template-columns: 1fr; } }
+
+/* project facts and global-goal alignment (MIL Lab) */
+.gx-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin: 28px 0 0; border-top: 2px solid var(--wx-wine-deep); }
+.gx-facts > div { padding: 18px 0; border-bottom: 1px solid #eee0e7; }
+.gx-facts dt { color: #66575f; font-size: 14px; }
+.gx-facts dd { margin: 4px 0 0; color: var(--wx-ink); font-size: 17px; font-weight: 600; line-height: 1.45; }
+.gx-align { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 32px; }
+.gx-align h3 { margin: 0 0 6px; color: var(--wx-ink); font-size: 20px; letter-spacing: -.02em; }
+.gx-align dl { margin: 0; }
+.gx-align dl > div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid #eee0e7; }
+.gx-align dt { color: var(--wx-wine-deep); font-size: 17px; font-weight: 700; }
+.gx-align dd { margin: 0; color: #66575f; font-size: 15px; line-height: 1.55; }
+.gx-align dd strong { color: var(--wx-ink); }
+.gx-align .gx-align-themes > div { grid-template-columns: 1fr; gap: 2px; }
+.gx-align .gx-align-themes dt { color: var(--wx-ink); font-size: 15px; }
+@media (max-width: 980px) { .gx-facts { grid-template-columns: 1fr 1fr; } .gx-align { grid-template-columns: 1fr; gap: 36px; } }
+@media (max-width: 640px) { .gx-facts { grid-template-columns: 1fr; } }
