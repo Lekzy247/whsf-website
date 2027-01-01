@@ -54,9 +54,19 @@
   }
 
   // ---------------------------------------------------------------- Trust Trail class codes
+  // Copies straight away on the press: browsers such as Safari refuse to copy after waiting for the network.
+  // If copying is still blocked, the link is shown already selected.
+  async function copyLink(url, msg, done) {
+    try { await navigator.clipboard.writeText(url); msg.textContent = done; return; } catch { /* blocked: try the older way */ }
+    const box = el('input', { type: 'text', readonly: '', value: url, 'aria-label': 'Link to copy', onfocus: (e) => e.target.select() });
+    msg.replaceChildren('Link to copy: ', box); box.focus(); box.select();
+    let copied = false; try { copied = document.execCommand('copy'); } catch { /* leave it selected */ }
+    if (copied) msg.textContent = done; else msg.firstChild.textContent = 'Your browser blocked copying. The link is selected, so copy it from here: ';
+  }
   async function trail(body, made = '') {
-    const { data, error } = await db.rpc('trust_trail_admin_groups');
+    const [{ data, error }, keys] = await Promise.all([db.rpc('trust_trail_admin_groups'), db.rpc('trust_trail_admin_report_keys')]);
     if (error) throw error;
+    const reportKeys = Object.fromEntries((keys.data || []).map((k) => [k.id, k.report_key]));
     const SETTINGS = { school: 'School', youth_group: 'Youth group', community: 'Community', online: 'Online' };
     const note = el('p', { class: 'fm-muted', role: 'status', text: made });
     const label = el('input', { required: '', minlength: '2', maxlength: '120' });
@@ -88,12 +98,10 @@
         el('p', { class: 'fm-small', text: `${g.country} · ${SETTINGS[g.setting]} · ${g.active ? 'Open' : 'Closed'}${g.is_practice ? ' · Practice' : ''}` }),
         el('p', { class: 'fm-small', text: `${g.started} started, ${g.finished} finished (limit ${g.max_learners})${g.finished ? `. Average ${g.before_avg} before, ${g.after_avg} after, out of 10` : ''}` }),
         el('div', { class: 'fm-admin-row' }, [
-          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy learner link', onclick: async () => { try { await navigator.clipboard.writeText(link); msg.textContent = 'Link copied.'; } catch { msg.textContent = link; } } }),
-          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy class report link', onclick: async () => {
-            const { data: key, error: err } = await db.rpc('trust_trail_admin_report_key', { p_id: g.id });
-            if (err || !key) { msg.textContent = err?.message || 'Could not get the report link.'; return; }
-            const report = `${location.origin}/mil-app.html#report/${key}`;
-            try { await navigator.clipboard.writeText(report); msg.textContent = 'Report link copied. Send it only to the teacher or group leader.'; } catch { msg.textContent = report; }
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy learner link', onclick: () => copyLink(link, msg, 'Link copied.') }),
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy class report link', onclick: () => {
+            if (!reportKeys[g.id]) { msg.textContent = 'Could not get the report link. Refresh the page and try again.'; return; }
+            copyLink(`${location.origin}/mil-app.html#report/${reportKeys[g.id]}`, msg, 'Report link copied. Send it only to the teacher or group leader.');
           } }),
           el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: g.active ? 'Close code' : 'Open again', onclick: async () => {
             const { error: err } = await db.rpc('trust_trail_admin_set_active', { p_id: g.id, p_active: !g.active });
