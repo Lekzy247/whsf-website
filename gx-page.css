@@ -423,3 +423,6 @@
 .hp-slide-visual.hp-slide-art.hp-slide-team { aspect-ratio: 1100 / 598; }
 .gx-process a { color: var(--wx-wine); font-weight: 700; }
 .gx-process li > a { margin-top: auto; }
+
+.gx-feature-copy > .gx-feature-note { margin: 20px 0; }
+.gx-feature-copy .hp-actions { flex-wrap: wrap; }

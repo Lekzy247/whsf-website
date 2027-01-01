@@ -385,3 +385,6 @@
 
 /* MIL Lab slide: the real team photo at its own shape */
 .hp-slide-visual.hp-slide-art.hp-slide-team { aspect-ratio: 1100 / 598; }
+
+/* four story cards: two by two on wide screens */
+@media (min-width: 981px) { .hp-stories.hp-stories-4 { grid-template-columns: repeat(2, 1fr); } }
