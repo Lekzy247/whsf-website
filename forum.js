@@ -875,7 +875,7 @@
   // WHSF advert on the feed, seen by everyone (members and visitors). One WHSF programme per visit.
   const WHSF_ADS = [
     { kicker: 'From WHSF · Programmes', title: 'Hands-on technology skills for young adults', text: 'Drones, digital skills and AI training with the World Humanitarian Support Foundation. Free to apply.', cta: 'Explore our programmes →', href: 'programs.html', img: 'assets/programs/whsf-programmes-technology.jpg', alt: 'WHSF trainer showing young adults how a drone works' },
-    { kicker: 'From WHSF · MIL Lab', title: 'Spot, verify, create, amplify', text: 'Join the WHSF Media and Information Literacy Lab: learn to check facts, spot deepfakes and share trusted information.', cta: 'Visit the MIL Lab →', href: 'mil-lab.html', img: 'assets/programs/mil-lab-hero-v2-900.jpg', alt: 'Young adults checking news and spotting fake content together' }
+    { kicker: 'From WHSF · MIL Lab', title: 'Spot, verify, create, amplify', text: 'Join the WHSF Media and Information Literacy Lab: learn to check facts, spot deepfakes and share trusted information.', cta: 'Visit the MIL Lab →', href: 'mil-lab.html', img: 'assets/programs/mil-lab-team-800.jpg', alt: 'Four members of the WHSF team clapping together in an office' }
   ];
   (() => {
     const box = $('[data-fm-whsf-ad]'); if (!box) return;

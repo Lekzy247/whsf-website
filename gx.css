@@ -382,3 +382,6 @@
   .hp-partners-track li { padding: 0 12px; }
   .hp-partners img { height: 38px; max-width: 120px; }
 }
+
+/* MIL Lab slide: the real team photo at its own shape */
+.hp-slide-visual.hp-slide-art.hp-slide-team { aspect-ratio: 1100 / 598; }
