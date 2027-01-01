@@ -48,7 +48,13 @@
   async function renderCareers() {
     const box = $('[data-fm-careers]');
     if (!box || !state.me) return;
-    const tab = TABS.some(([k]) => k === (location.hash.split('/')[1] || '')) ? location.hash.split('/')[1] : 'jobs';
+    let tab = TABS.some(([k]) => k === (location.hash.split('/')[1] || '')) ? location.hash.split('/')[1] : '';
+    if (!tab) {
+      // Open where the jobs are: WHSF-verified employers first, or the daily job boards while no employer is hiring.
+      const { count } = await db.from('forum_jobs').select('id', { count: 'exact', head: true }).eq('status', 'open').or(`deadline.is.null,deadline.gte.${new Date().toISOString().slice(0, 10)}`);
+      if (!/^#careers\/?$/.test(location.hash)) return;
+      tab = count ? 'jobs' : 'africa';
+    }
     const body = el('div', { class: 'fm-careers-body' }, [el('p', { class: 'fm-muted', text: 'Loading…' })]);
     box.replaceChildren(
       el('div', { class: 'fm-fund-head' }, [

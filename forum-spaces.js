@@ -91,7 +91,9 @@
           f.topic.value = sp.key; f.body.focus(); f.closest('section')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
         } }),
         el('a', { class: 'fm-text-btn', href: '#spaces', text: 'All spaces' })
-      ])
+      ]),
+      el('p', { class: 'fm-space-use' }, [el('span', { class: 'fm-muted', text: 'Use it: ' }),
+        el('a', { class: 'fm-link', href: sp.use[0], ...(sp.use[0].startsWith('#') ? {} : { target: '_blank', rel: 'noopener' }), text: `${sp.use[1]} →` })])
     ]);
 
     // Moderators

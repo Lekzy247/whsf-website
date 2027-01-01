@@ -26,22 +26,22 @@
   <link rel="stylesheet" href="styles.css?v=154">
   <link rel="stylesheet" href="gx.css?v=5">
   <link rel="stylesheet" href="gx-page.css?v=4">
-  <link rel="stylesheet" href="forum.css?v=63">
+  <link rel="stylesheet" href="forum.css?v=64">
   <link rel="stylesheet" href="verify-kit.css?v=1">
   <link rel="stylesheet" href="/theme.css?v=3">
   <script src="script.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.js" integrity="sha384-VT1EeewTCEXgndcPMQ0PzV+uVFYjxFIjmAA7s5gcMX9t4Dt5TD+OVQIn7NJWIXn7" crossorigin="anonymous" defer></script>
-  <script src="forum.js?v=40" defer></script>
+  <script src="forum.js?v=41" defer></script>
   <script src="forum-security.js?v=3" defer></script>
-  <script src="forum-push.js?v=2" defer></script>
+  <script src="forum-push.js?v=3" defer></script>
   <script src="forum-tags.js?v=1" defer></script>
-  <script src="forum-hubs.js?v=6" defer></script>
+  <script src="forum-hubs.js?v=7" defer></script>
   <script src="forum-compose.js?v=2" defer></script>
-  <script src="forum-spaces.js?v=1" defer></script>
-  <script src="forum-admin.js?v=8" defer></script>
+  <script src="forum-spaces.js?v=2" defer></script>
+  <script src="forum-admin.js?v=9" defer></script>
   <script src="forum-network.js?v=3" defer></script>
-  <script src="forum-careers.js?v=2" defer></script>
+  <script src="forum-careers.js?v=3" defer></script>
   <script src="forum-mentorship.js?v=1" defer></script>
   <script src="mil-lessons.js?v=1" defer></script>
   <script src="forum-mil.js?v=2" defer></script>
@@ -51,6 +51,7 @@
   <script src="selfie-camera.js?v=2" defer></script>
   <script src="forum-events.js?v=15" defer></script>
   <script src="forum-ads.js?v=2" defer></script>
+  <script src="forum-today.js?v=1" defer></script>
 </head>
 <body class="fm-app">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -110,6 +111,7 @@
             <a href="#me/security" role="menuitem"><span aria-hidden="true" class="fm-me-emoji">🔒</span><span><strong>Security</strong><small>Sign-in checks and devices</small></span></a>
       </div>
       <p class="fm-me-group">WHSF Opportunities</p>
+            <a href="#services" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span><strong>Everything WHSF offers</strong><small>Jobs, funding, learning, mentors</small></span></a>
             <a href="grants.html" role="menuitem" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span><strong>Find grants and funding</strong><small>Grants.gov, EU and verified funders</small></span></a>
             <a href="grants-account.html" role="menuitem" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><strong>Get matched to grants</strong><small>Your grant profile and deadline alerts</small></span></a>
             <a href="verify-certificate.html#staff-verification" role="menuitem" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span><strong>Verify a WHSF employee</strong><small>Check anyone who says they work for WHSF</small></span></a>
@@ -458,6 +460,9 @@
           </div>
         </section>
 
+        <!-- Waiting for the ID check: WHSF services that are open to everyone (forum-today.js) -->
+        <div data-fm-wait-slot></div>
+
         <!-- Member: composer -->
         <section class="fm-card fm-composer" data-fm-composer hidden>
           <form data-fm-post-form novalidate>
@@ -491,6 +496,9 @@
 
         <!-- Forum 2.0: get-started journey + hubs (forum-hubs.js) -->
         <div data-fm-hubs-slot></div>
+
+        <!-- This week's question (forum-today.js; "For you today" goes inside the feed) -->
+        <div data-fm-week-slot></div>
 
         <!-- WHSF advert: shown to everyone (moved to the landing page for visitors by forum.js) -->
         <div data-fm-whsf-ad-feed>
@@ -529,6 +537,9 @@
         <section class="fm-card" data-fm-view="job" hidden><div data-fm-job></div></section>
         <section class="fm-card" data-fm-view="orgs" hidden><div data-fm-orgs></div></section>
         <section class="fm-card" data-fm-view="org" hidden><div data-fm-org></div></section>
+
+        <!-- Everything WHSF offers (forum-today.js) -->
+        <section class="fm-card" data-fm-view="services" hidden><div data-fm-services></div></section>
 
         <!-- Mentorship -->
         <section class="fm-card" data-fm-view="mentorship" hidden><div data-fm-mentorship></div></section>

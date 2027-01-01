@@ -77,23 +77,33 @@
 
   // Forum spaces: every post belongs to one (must match forum_posts.topic in the database).
   const SPACES = [
-    { key: 'exchange', name: 'International Exchange', emoji: '🌍', about: 'Fellowships, study abroad, cultural and professional exchange programmes.' },
-    { key: 'jobs', name: 'Jobs & Careers', emoji: '💼', about: 'Job openings, internships, CV and interview tips, career advice.' },
-    { key: 'conferences', name: 'Conferences & Summits', emoji: '🎤', about: 'Summits, calls for speakers, delegate places and event news.' },
-    { key: 'women_tech', name: 'Women in Tech', emoji: '👩🏾‍💻', about: 'Role models, mentors and opportunities for women and girls in technology.' },
-    { key: 'ngos', name: 'NGOs & Nonprofits', emoji: '🤝', about: 'Programme calls, partnerships, volunteers and capacity building.' },
-    { key: 'grants', name: 'Grants & Funding', emoji: '💡', about: 'Funding calls, proposal tips and co-applicant searches.' },
-    { key: 'mentorship', name: 'Mentorship', emoji: '🧭', about: 'Find a mentor, offer guidance and share lessons learned.' },
-    { key: 'volunteering', name: 'Volunteering', emoji: '🙌', about: 'Give your time and skills to causes and communities.' },
-    { key: 'digital_ai', name: 'Digital Skills & AI', emoji: '🤖', about: 'Coding, data, AI, cybersecurity and digital careers.' },
-    { key: 'media_literacy', name: 'Media Literacy', emoji: '🔎', about: 'Fact-checking, misinformation and the WHSF MIL Lab.' }
+    { key: 'exchange', name: 'International Exchange', emoji: '🌍', about: 'Fellowships, study abroad, cultural and professional exchange programmes.',
+      use: ['#funding', 'Find scholarships and funded events'], ask: 'Which exchange programme or country are you aiming for, and what is holding you back?' },
+    { key: 'jobs', name: 'Jobs & Careers', emoji: '💼', about: 'Job openings, internships, CV and interview tips, career advice.',
+      use: ['#careers', 'Open the Career Center'], ask: 'What role are you looking for, and what help would move you forward: a CV review, interview practice or contacts?' },
+    { key: 'conferences', name: 'Conferences & Summits', emoji: '🎤', about: 'Summits, calls for speakers, delegate places and event news.',
+      use: ['#events', 'See and host events'], ask: 'Which conference this year is worth applying for, and why?' },
+    { key: 'women_tech', name: 'Women in Tech', emoji: '👩🏾‍💻', about: 'Role models, mentors and opportunities for women and girls in technology.',
+      use: ['programme-girls-in-ict.html', 'See Girls in ICT'], ask: 'Who helped you get into technology, and what did they do that worked?' },
+    { key: 'ngos', name: 'NGOs & Nonprofits', emoji: '🤝', about: 'Programme calls, partnerships, volunteers and capacity building.',
+      use: ['#orgs', 'Find partner organisations'], ask: 'What does your organisation do, and what kind of partner would help you most?' },
+    { key: 'grants', name: 'Grants & Funding', emoji: '💡', about: 'Funding calls, proposal tips and co-applicant searches.',
+      use: ['#funding', 'Search open funding'], ask: 'Which grant are you applying for, and where are you stuck?' },
+    { key: 'mentorship', name: 'Mentorship', emoji: '🧭', about: 'Find a mentor, offer guidance and share lessons learned.',
+      use: ['#mentorship', 'Find or become a mentor'], ask: 'What is one thing you could teach another member in 30 minutes?' },
+    { key: 'volunteering', name: 'Volunteering', emoji: '🙌', about: 'Give your time and skills to causes and communities.',
+      use: ['contact.html', 'Offer your time to WHSF'], ask: 'What skill can you give for two hours a week, and to what cause?' },
+    { key: 'digital_ai', name: 'Digital Skills & AI', emoji: '🤖', about: 'Coding, data, AI, cybersecurity and digital careers.',
+      use: ['programs.html', 'See WHSF programmes'], ask: 'Which digital skill are you learning now, and what are you building with it?' },
+    { key: 'media_literacy', name: 'Media Literacy', emoji: '🔎', about: 'Fact-checking, misinformation and the WHSF MIL Lab.',
+      use: ['#mil', 'Open the MIL Lab'], ask: 'What post fooled you, or nearly did, and how did you find out?' }
   ];
   const spaceOf = (key) => SPACES.find((sp) => sp.key === key);
 
   const state = { single: null, saved: false, q: '', feedKey: '|false', feedReady: false, topic: null, session: null, profile: null, me: null, isStaff: false, scope: 'everyone', following: new Set(), followers: new Set(), feedOffset: 0, celebrate: false, file: null, official: new Set() };
 
   // ---------------------------------------------------------------- views
-  const views = ['feed', 'people', 'me', 'rules', 'idchecks', 'messages', 'alerts', 'events', 'ads', 'invite', 'funding', 'spaces', 'admin', 'profile', 'careers', 'job', 'orgs', 'org', 'mentorship', 'mil'];
+  const views = ['feed', 'people', 'me', 'rules', 'idchecks', 'messages', 'alerts', 'events', 'ads', 'invite', 'funding', 'spaces', 'admin', 'profile', 'careers', 'job', 'orgs', 'org', 'mentorship', 'mil', 'services'];
   const memberViews = ['people', 'me', 'messages', 'events', 'ads', 'invite', 'funding', 'spaces', 'profile', 'careers', 'job', 'orgs', 'org', 'mentorship', 'mil'];
   // Add-on scripts (forum-social.js, …) register here to react to page refreshes and view changes.
   const hooks = { refresh: [], view: [], post: [], feed: [] };
@@ -120,6 +130,7 @@
       view = 'feed';
     }
     if (!state.profile && view === 'alerts') view = 'feed';
+    if (!state.session && view === 'services') view = 'feed'; // visitors get the landing page
     if (!state.isStaff && (view === 'idchecks' || view === 'admin')) view = 'feed';
     views.forEach((v) => $$(`[data-fm-view="${v}"]`).forEach((n) => { n.hidden = v !== view; }));
     const landing = !state.session && view !== 'rules';
@@ -128,7 +139,7 @@
     const plainFeed = view === 'feed' && !single && !saved;
     $('[data-fm-qform]').hidden = !state.me || !plainFeed;
     // Messages, events and adverts use the full page width (side panels hidden), like the Gelllez Forum.
-    document.body.classList.toggle('fm-wide', ['messages', 'events', 'ads', 'invite', 'funding', 'spaces', 'admin', 'careers', 'job', 'orgs', 'org', 'mentorship', 'mil'].includes(view));
+    document.body.classList.toggle('fm-wide', ['messages', 'events', 'ads', 'invite', 'funding', 'spaces', 'admin', 'careers', 'job', 'orgs', 'org', 'mentorship', 'mil', 'services'].includes(view));
     $$('[data-fm-tab]').forEach((a) => (a.dataset.fmTab === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     // The WHSF advert is seen by everyone: on the landing page for visitors, above the feed for members.
     const whsfAd = $('[data-fm-whsf-ad]');
@@ -961,7 +972,12 @@
         : state.saved ? 'You have not saved any posts yet. Tap Save on a post to keep it here.'
         : state.q ? 'No posts match your search.'
         : state.scope === 'network' ? 'No posts from your network yet. Follow people under Network.' : 'No posts yet. Start the first conversation!';
-      feed.append(el('p', { class: 'fm-card fm-empty', text: empty }));
+      const sp = !state.single && !state.saved && !state.q && state.topic ? spaceOf(state.topic) : null;
+      feed.append(sp ? el('section', { class: 'fm-card fm-first' }, [
+        el('h3', { text: `Start the first conversation in ${sp.name}` }),
+        el('p', { text: sp.ask }),
+        el('button', { type: 'button', class: 'hp-btn hp-btn-primary', text: 'Answer this', onclick: () => window.WHSFForum.compose?.({ topic: sp.key, hint: sp.ask }) })
+      ]) : el('p', { class: 'fm-card fm-empty', text: empty }));
     }
     data.forEach((post) => feed.append(renderPost(post)));
     state.feedOffset += data.length;
@@ -992,6 +1008,10 @@
     if (post.kind === 'poll') card.append(el('span', { class: 'fm-post-tag', text: '📊 Poll' }));
     if (post.kind === 'event') card.append(el('span', { class: 'fm-post-tag', text: '📅 Event' }));
     if (post.is_hidden) card.append(el('span', { class: 'fm-post-tag', text: 'Hidden by a moderator' }));
+    // Calls for proposals usually carry "Deadline: Nov 15, 2026": say so once that day has passed.
+    const due = plainText(post.body).match(/\bdeadline:?\s*([A-Z][a-z]{2,8}\.? \d{1,2},? \d{4}|\d{1,2} [A-Z][a-z]{2,8},? \d{4})/i);
+    const dueAt = due ? Date.parse(`${due[1].replace('.', '')} 23:59:59`) : NaN;
+    if (dueAt < Date.now()) card.append(el('span', { class: 'fm-post-tag fm-tag-closed', text: 'Deadline passed' }));
     const body = postBody(post.body);
     card.append(body);
     if (post.body.length > 420 || post.body.split('\n').length > 7) {
