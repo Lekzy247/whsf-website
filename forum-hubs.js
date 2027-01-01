@@ -46,7 +46,7 @@
         el('strong', { text: h.name }),
         el('small', { text: h.about })
       ]))),
-      el('a', { class: 'fm-text-btn fm-hubs-more', href: '#spaces', text: 'Browse all spaces →' })
+      el('p', { class: 'fm-hubs-links' }, [el('a', { class: 'fm-text-btn', href: '#services', text: 'Everything WHSF offers →' }), el('a', { class: 'fm-text-btn', href: '#spaces', text: 'All spaces →' })])
     ]);
   }
 
@@ -58,16 +58,19 @@
     ['peacebuilding', 'Peacebuilding'], ['entrepreneurship', 'Entrepreneurship']
   ];
   const DISMISS_KEY = 'whsf-forum-getstarted-done';
-  let myInterests = []; let mySpaces = new Set(); let savedIds = new Set();
+  let myInterests = []; let mySpaces = new Set(); let savedIds = new Set(); let mySkillCount = 0; let myPosts = 0;
 
   async function loadMine() {
     if (!state.me) return;
-    const [{ data: prof }, { data: spaces }, { data: saved }] = await Promise.all([
-      db.from('forum_profiles').select('interests').eq('user_id', state.me.user_id).maybeSingle(),
+    const [{ data: prof }, { data: spaces }, { data: saved }, { count: posts }] = await Promise.all([
+      db.from('forum_profiles').select('interests,skills').eq('user_id', state.me.user_id).maybeSingle(),
       db.from('forum_space_members').select('space'),
-      db.from('forum_saved_opportunities').select('opportunity_id')
+      db.from('forum_saved_opportunities').select('opportunity_id'),
+      db.from('forum_posts').select('id', { count: 'exact', head: true }).eq('author_id', state.me.user_id)
     ]);
     myInterests = prof?.interests || [];
+    mySkillCount = (prof?.skills || []).length;
+    myPosts = posts || 0;
     mySpaces = new Set((spaces || []).map((s) => s.space));
     savedIds = new Set((saved || []).map((s) => s.opportunity_id));
   }
@@ -77,6 +80,10 @@
     return [
       { key: 'profile', title: 'Complete your profile', text: 'Add a photo, headline, location and a short bio so members know who you are.',
         done: Boolean(me.avatar_url && me.headline && me.location && me.about), action: ['Edit profile', () => { location.hash = '#me'; }] },
+      { key: 'hello', title: 'Introduce yourself', text: 'Say who you are, what you are working on and what help you need. Members reply to people they know something about.',
+        done: myPosts > 0, action: ['Write my introduction', () => F.compose?.({ text: 'Hello, I am … from …\nI am working on …\nI would like help with …\nI can help others with …' })] },
+      { key: 'skills', title: 'Add your skills', text: 'We use them to match you with jobs, mentors and people who need your help.',
+        done: mySkillCount > 0, action: ['Add skills', () => { location.hash = '#me'; }] },
       { key: 'interests', title: 'Choose your interests', text: 'Pick the topics you care about. We use them to suggest people and opportunities.',
         done: myInterests.length > 0, action: ['Choose interests', (card) => openInterests(card)] },
       { key: 'spaces', title: 'Join spaces', text: 'Spaces are communities around a topic: jobs, grants, mentorship, MIL Lab and more.',
@@ -100,16 +107,20 @@
         el('button', { class: 'fm-text-btn', type: 'button', text: 'Hide', onclick: () => { store.set(DISMISS_KEY, '1'); card.remove(); } })
       ]),
       el('div', { class: 'fm-meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(list.length), 'aria-valuenow': String(done) }, [el('i', { style: `width:${(done / list.length) * 100}%` })]),
-      el('ol', { class: 'fm-start-steps' }, list.map((s) => el('li', { class: s.done ? 'is-done' : (s === next ? 'is-next' : '') }, [
-        el('span', { class: 'fm-start-mark', 'aria-hidden': 'true', text: s.done ? '✓' : String(list.indexOf(s) + 1) }),
-        el('div', {}, [
-          el('strong', { text: s.title }),
-          s.done ? null : el('small', { text: s.text })
-        ]),
-        s.done ? el('span', { class: 'sr-only', text: 'Done' }) : el('button', { class: s === next ? 'hp-btn hp-btn-primary' : 'fm-text-btn', type: 'button', text: s.action[0], onclick: () => s.action[1](card) })
-      ]))),
-      el('div', { class: 'fm-start-panel', 'data-fm-start-panel': '', hidden: '' })
+      el('ol', { class: 'fm-start-steps' }, [stepRow(next)]),
+      el('div', { class: 'fm-start-panel', 'data-fm-start-panel': '', hidden: '' }),
+      el('details', { class: 'fm-start-all' }, [
+        el('summary', { text: `See the other ${list.length - 1} steps` }),
+        el('ol', { class: 'fm-start-steps' }, list.filter((s) => s !== next).map(stepRow))
+      ])
     );
+    function stepRow(s) {
+      return el('li', { class: s.done ? 'is-done' : (s === next ? 'is-next' : '') }, [
+        el('span', { class: 'fm-start-mark', 'aria-hidden': 'true', text: s.done ? '✓' : String(list.indexOf(s) + 1) }),
+        el('div', {}, [el('strong', { text: s.title }), s.done ? null : el('small', { text: s.text })]),
+        s.done ? el('span', { class: 'sr-only', text: 'Done' }) : el('button', { class: s === next ? 'hp-btn hp-btn-primary' : 'fm-text-btn', type: 'button', text: s.action[0], onclick: () => s.action[1](card) })
+      ]);
+    }
     return card;
   }
   const panelOf = (card) => card.querySelector('[data-fm-start-panel]');
@@ -158,8 +169,17 @@
     const plainFeed = ((location.hash || '#feed').replace('#', '') === 'feed' || !location.hash) && !state.topic;
     if (!state.me || !plainFeed || state.q) { slot.replaceChildren(); return; }
     await loadMine();
-    slot.replaceChildren(...[getStartedCard(), hubsCard()].filter(Boolean));
+    slot.replaceChildren(...[getStartedCard()].filter(Boolean));
   }
+  // The hubs sit inside the Home feed after the second post, so members see conversations first.
+  F.hooks.feed.push(() => {
+    const feed = $('[data-fm-feed]');
+    const plain = (location.hash || '#feed') === '#feed' && !state.topic && !state.q && !state.single && !state.saved;
+    if (!state.me || !plain || feed.querySelector('.fm-hubs')) return;
+    const posts = feed.querySelectorAll('.fm-post');
+    const after = posts[Math.min(1, posts.length - 1)] || feed.lastElementChild;
+    if (after) after.after(hubsCard()); else feed.append(hubsCard());
+  });
   F.hooks.refresh.push(render);
   F.hooks.view.push((view) => { if (view === 'feed') render(); else $('[data-fm-hubs-slot]')?.replaceChildren(); if (view === 'funding') renderFunding(); });
 

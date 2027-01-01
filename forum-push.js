@@ -150,7 +150,7 @@
     if (!state.me || store.get(HIDE_KEY)) return;
     const sub = pushSupported() ? await currentSubscription() : null;
     if (standalone() && sub) return;
-    const slot = $('[data-fm-hubs-slot]');
+    const slot = $('[data-fm-week-slot]');
     if (!slot) return;
     const card = el('section', { class: 'fm-card fm-app-card', 'data-fm-app-card': '', 'aria-label': 'Get the WHSF Forum app' }, [
       el('div', {}, [
@@ -162,7 +162,8 @@
         el('button', { type: 'button', class: 'fm-text-btn', text: 'Not now', onclick: () => { store.set(HIDE_KEY, '1'); card.remove(); } })
       ])
     ]);
-    slot.before(card);
+    document.querySelector('[data-fm-app-card]')?.remove(); // another refresh may have added it meanwhile
+    slot.after(card);
   }
 
   function refreshAll() {
