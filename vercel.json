@@ -4,12 +4,14 @@
   "crons": [
     { "path": "/api/jobs-sync", "schedule": "0 5 * * *" },
     { "path": "/api/opportunities-sync", "schedule": "30 5 * * *" },
-    { "path": "/api/org-safety-scan", "schedule": "15 6 * * *" }
+    { "path": "/api/org-safety-scan", "schedule": "15 6 * * *" },
+    { "path": "/api/weekly-email", "schedule": "0 7 * * 1" }
   ],
   "functions": {
     "api/jobs-sync.js": { "maxDuration": 300 },
     "api/opportunities-sync.js": { "maxDuration": 180 },
-    "api/org-safety-scan.js": { "maxDuration": 180 }
+    "api/org-safety-scan.js": { "maxDuration": 180 },
+    "api/weekly-email.js": { "maxDuration": 120 }
   },
   "rewrites": [
     {

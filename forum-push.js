@@ -127,17 +127,45 @@
     return block;
   }
 
+  // Email updates: the weekly summary (api/weekly-email.js) and WHSF posts (api/official-post-email.js).
+  async function emailBlock() {
+    const block = el('div', { class: 'fm-sec-block' });
+    const { data, error } = await db.rpc('forum_email_updates');
+    if (error) return block;
+    const draw = (on, note) => {
+      const status = el('p', { class: 'fm-status', role: 'status', 'aria-live': 'polite', text: note || '' });
+      const btn = el('button', { type: 'button', class: on ? 'fm-text-btn' : 'hp-btn hp-btn-primary', text: on ? 'Turn off email updates' : 'Turn on email updates', onclick: async () => {
+        btn.disabled = true; status.textContent = 'Saving…';
+        const res = await db.rpc('forum_email_updates', { p_on: !on });
+        if (res.error) { btn.disabled = false; status.textContent = 'This could not be saved. Please try again.'; return; }
+        draw(res.data, res.data ? 'Email updates are on.' : 'Email updates are off.');
+        block.querySelector('button')?.focus();
+      } });
+      block.replaceChildren(
+        el('div', { class: 'fm-sec-row' }, [el('strong', { text: 'Email updates' }), el('span', { class: `fm-sec-pill${on ? ' is-on' : ''}`, text: on ? 'On' : 'Off' })]),
+        el('p', { class: 'fm-small fm-muted', text: 'Every Monday: new jobs, scholarships, training, events and posts. You also get an email when WHSF posts.' }),
+        btn, status);
+    };
+    draw(Boolean(data));
+    return block;
+  }
+
   let panel = null;
+  let drawing = 0; // only the latest call may add the panel, so two quick refreshes never show it twice
   async function renderMe() {
     const host = $('[data-fm-view="me"]');
     if (!host || !state.me) return;
-    panel?.remove();
-    panel = el('section', { class: 'fm-security fm-app-panel', 'aria-labelledby': 'fm-app-title' }, [
+    const turn = ++drawing;
+    const next = el('section', { class: 'fm-security fm-app-panel', 'aria-labelledby': 'fm-app-title' }, [
       el('h2', { id: 'fm-app-title', text: 'App & notifications' }),
       el('p', { class: 'fm-muted', text: 'Use the Forum like an app and hear about WHSF updates straight away.' }),
       installBlock(),
-      await pushBlock()
+      await pushBlock(),
+      await emailBlock()
     ]);
+    if (turn !== drawing) return;
+    panel?.remove();
+    panel = next;
     const security = host.querySelector(':scope > .fm-security:not(.fm-app-panel)');
     // From the menu (#me/app) the panel goes first on the page, so it is seen straight away (the Forum resets scrolling).
     if (location.hash === '#me/app') { host.prepend(panel); panel.classList.add('is-first'); }
