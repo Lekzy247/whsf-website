@@ -31,8 +31,8 @@ export default async function handler(request, response) {
       body: JSON.stringify({ p_secret: secret, p_user: u })
     });
     if (!res.ok) return response.status(502).send(page('Please try again', 'We could not update your email settings just now.'));
-    return response.status(200).send(page('You are unsubscribed', 'You will no longer get emails when WHSF posts on the Forum. You still see these updates under Alerts in the Forum.'));
+    return response.status(200).send(page('You are unsubscribed', 'You will no longer get the weekly update or emails about WHSF posts. To turn them on again, open the Forum and go to Me, then App &amp; notifications.'));
   }
-  return response.status(200).send(page('Stop "WHSF posted" emails?', 'You will still see WHSF updates under Alerts when you visit the Forum.',
+  return response.status(200).send(page('Stop WHSF Forum emails?', 'This stops the weekly update and emails about WHSF posts. You will still see WHSF updates under Alerts when you visit the Forum.',
     `<form method="post"><button type="submit" style="padding:10px 18px;border:0;border-radius:8px;background:#7b2142;color:#fff;font-weight:bold;cursor:pointer">Yes, stop these emails</button></form>`));
 }
