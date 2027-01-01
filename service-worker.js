@@ -1,4 +1,4 @@
-﻿const WHSF_CACHE_NAME = 'whsf-pwa-v303';
+﻿const WHSF_CACHE_NAME = 'whsf-pwa-v304';
 const WHSF_OFFLINE_URL = '/offline.html';
 
 const WHSF_CORE_ASSETS = [
@@ -120,7 +120,8 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cachedPage = await caches.match(event.request);
+          // links shared on WhatsApp or Facebook often carry extra ?text, so pages match without it
+          const cachedPage = await caches.match(event.request, { ignoreSearch: event.request.mode === 'navigate' });
           return cachedPage || caches.match(WHSF_OFFLINE_URL);
         })
     );
