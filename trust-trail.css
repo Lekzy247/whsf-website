@@ -1,0 +1,87 @@
+/* WHSF Trust Trail: learner activity, printable kit and results page. */
+.tt-main { max-width: 720px; margin: 0 auto; padding: 40px 20px 72px; color: var(--wx-text); font-size: 17px; line-height: 1.6; }
+.tt-main-wide { max-width: 960px; }
+.tt-main [data-trust-trail] { scroll-margin-top: 90px; }
+.tt-main h1, .tt-main h2, .tt-main h3 { color: var(--wx-ink); letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+.tt-main h1:focus, .tt-main h2:focus { outline: none; }
+.tt-main h1 { margin: 0 0 14px; font-size: clamp(34px, 7vw, 48px) !important; }
+.tt-main h2 { margin: 0 0 12px; font-size: 28px !important; }
+.tt-main-wide section { margin-top: 44px; }
+.tt-main h3 { margin: 20px 0 12px; font-size: 20px !important; }
+.tt-main p { margin: 0 0 14px; }
+.tt-lead { color: var(--wx-ink); font-size: 20px; line-height: 1.5; }
+.tt-small { font-size: 15px; }
+.tt-list { display: grid; gap: 8px; margin: 0 0 22px; padding-left: 22px; }
+.tt-progress { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 30px; padding: 0; list-style: none; font-size: 13px; }
+.tt-progress li { padding-top: 8px; border-top: 4px solid var(--wx-line-strong); color: var(--wx-muted); }
+.tt-progress .is-done { border-color: var(--wx-wine); }
+.tt-progress .is-now { border-color: var(--wx-gold); color: var(--wx-ink); font-weight: 700; }
+.tt-post { margin: 0 0 22px; padding: 22px; border: 1px solid var(--wx-line-strong); border-radius: 14px; background: #fff; }
+.tt-post figcaption { margin-bottom: 8px; color: var(--wx-muted); font-size: 15px; }
+.tt-post blockquote { margin: 0; padding: 0; border: 0; color: var(--wx-ink); font-size: 21px; line-height: 1.5; }
+.tt-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tt-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 24px; border: 2px solid var(--wx-wine); border-radius: 12px; background: var(--wx-wine); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.tt-btn:hover { background: var(--wx-wine-deep); }
+.tt-btn:disabled { opacity: .6; }
+.tt-btn-outline, .tt-btn-choice { background: #fff; color: var(--wx-wine); }
+.tt-btn-outline:hover, .tt-btn-choice:hover { background: var(--wx-soft); }
+.tt-btn:focus-visible, .tt-option:focus-visible, .tt-restart:focus-visible { outline: 3px solid var(--wx-gold); outline-offset: 2px; }
+.tt-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.tt-options { display: grid; gap: 10px; margin-bottom: 18px; }
+.tt-option { width: 100%; min-height: 50px; padding: 13px 16px; border: 2px solid var(--wx-line-strong); border-radius: 12px; background: #fff; color: var(--wx-ink); font: inherit; text-align: left; cursor: pointer; }
+.tt-option[aria-pressed="true"] { border-color: var(--wx-wine); background: var(--wx-soft); }
+.tt-option.is-right, .tt-option.is-sign { border-color: #1d7a45; }
+.tt-option.is-wrong { border-color: #a3122e; }
+.tt-feedback:not(:empty) { margin-top: 18px; padding: 18px; border-radius: 12px; background: var(--wx-soft); }
+.tt-field { margin: 0 0 18px; }
+.tt-field label, .tt-pick legend { display: block; margin-bottom: 6px; color: var(--wx-ink); font-weight: 700; }
+.tt-field input, .tt-field textarea { width: 100%; min-height: 50px; padding: 12px 14px; border: 2px solid var(--wx-line-strong); border-radius: 12px; background: #fff; color: var(--wx-ink); font: inherit; box-sizing: border-box; }
+#tt-code { max-width: 220px; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+.tt-field p { margin-top: 6px; }
+.tt-note:not(:empty) { color: var(--wx-ink); font-weight: 600; }
+.tt-note:empty { display: none; }
+.tt-pick { margin: 26px 0 16px; padding: 0; border: 0; }
+.tt-pick label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.tt-pick input { width: 20px; height: 20px; accent-color: var(--wx-wine); }
+.tt-card { margin-bottom: 18px; padding: 24px; border-top: 6px solid var(--wx-wine); background: #fbf8f3; color: var(--wx-ink); }
+.tt-card h3 { margin-top: 0; color: var(--wx-wine); }
+.tt-card ol { display: grid; gap: 8px; margin: 0; padding-left: 24px; }
+.tt-restart { display: block; margin-top: 40px; padding: 8px 0; border: 0; background: none; color: var(--wx-muted); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+.tt-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 32px; margin: 22px 0; }
+.tt-scores div { padding: 14px 0; border-top: 3px solid var(--wx-wine); }
+.tt-scores dt { font-size: 16px; }
+.tt-scores dd { margin: 2px 0 0; color: var(--wx-ink); font-size: 44px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tt-review { border-top: 1px solid var(--wx-line-strong); }
+.tt-review summary { padding: 16px 0; color: var(--wx-ink); font-weight: 700; cursor: pointer; }
+.tt-review li { margin-bottom: 20px; }
+.tt-review p { margin: 0 0 4px; }
+.tt-right { color: #1d7a45; font-weight: 700; }
+.tt-wrong { color: #a3122e; font-weight: 700; }
+.tt-table-wrap { overflow-x: auto; }
+.tt-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.tt-table th, .tt-table td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--wx-line-strong); text-align: left; vertical-align: top; }
+.tt-table th { color: var(--wx-ink); }
+.tt-table .tt-num { text-align: right; font-variant-numeric: tabular-nums; }
+.tt-sheet li { margin-bottom: 14px; break-inside: avoid; }
+.tt-sheet p { margin: 0; }
+.tt-table td:first-child { white-space: nowrap; }
+[data-kit-spot] ul { padding-left: 0; list-style: none; }
+.tt-main-wide section > h2:not(:first-child) { margin-top: 36px; }
+.tt-tick { white-space: nowrap; color: var(--wx-ink); }
+.tt-lines { height: 64px; border-bottom: 1px solid #8b7a82; }
+@media (max-width: 560px) {
+  .tt-main { padding-top: 26px; }
+  .tt-progress { font-size: 11px; gap: 4px; }
+  .tt-post blockquote { font-size: 19px; }
+  .tt-answers .tt-btn { padding-inline: 10px; }
+}
+@media print {
+  .utility-bar, .site-header, .hp-footer, .skip-link, .tt-noprint, [aria-label="Cookie and data processing consent"] { display: none !important; }
+  .tt-main { max-width: none; padding: 0; font-size: 11pt; line-height: 1.45; }
+  .tt-main h1 { font-size: 26pt !important; }
+  .tt-lead { font-size: 13pt; }
+  .tt-table th, .tt-table td { padding-block: 6px; font-size: 11pt; }
+  .tt-main-wide section { margin-top: 0; break-before: page; }
+  .tt-main-wide section:first-of-type { break-before: auto; }
+  .tt-main h2 { font-size: 17pt !important; }
+}

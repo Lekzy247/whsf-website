@@ -5,7 +5,7 @@
   const F = window.WHSFForum;
   if (!F) return;
   const { db, state, el, $ } = F;
-  const TABS = [['overview', 'Overview'], ['reports', 'Reports'], ['orgs', 'Organisations'], ['registrations', 'Registrations'], ['members', 'Members'], ['audit', 'Audit log']];
+  const TABS = [['overview', 'Overview'], ['reports', 'Reports'], ['orgs', 'Organisations'], ['registrations', 'Registrations'], ['trail', 'Trust Trail'], ['members', 'Members'], ['audit', 'Audit log']];
   const PROGRAMMES = { digital_skills: 'Digital Skills', girls_in_ict: 'Girls in ICT', robotics_drones: 'Robotics & Drones', mil_lab: 'MIL Lab' };
   const ROLES = { participant: 'Participant (18+)', parent_guardian: 'Parent / guardian', teacher_school: 'Teacher / school', partner_org: 'Partner organisation', volunteer_mentor: 'Volunteer / mentor' };
   const ACTIONS = {
@@ -44,12 +44,61 @@
       if (tab === 'reports') await reports(body);
       else if (tab === 'orgs') await orgs(body);
       else if (tab === 'registrations') await registrations(body);
+      else if (tab === 'trail') await trail(body);
       else if (tab === 'members') await members(body);
       else if (tab === 'audit') await audit(body);
       else await overview(body);
     } catch (err) {
       body.replaceChildren(el('p', { class: 'fm-muted', text: `Could not load: ${err.message || err}` }));
     }
+  }
+
+  // ---------------------------------------------------------------- Trust Trail class codes
+  async function trail(body, made = '') {
+    const { data, error } = await db.rpc('trust_trail_admin_groups');
+    if (error) throw error;
+    const SETTINGS = { school: 'School', youth_group: 'Youth group', community: 'Community', online: 'Online' };
+    const note = el('p', { class: 'fm-muted', role: 'status', text: made });
+    const label = el('input', { required: '', minlength: '2', maxlength: '120' });
+    const country = el('input', { required: '', minlength: '2', maxlength: '80', list: 'tt-countries' });
+    const setting = el('select', {}, Object.entries(SETTINGS).map(([v, t]) => el('option', { value: v, text: t })));
+    const max = el('input', { type: 'number', min: '1', max: '500', value: '60', required: '' });
+    const practice = el('input', { type: 'checkbox' });
+    const submit = el('button', { type: 'submit', class: 'hp-btn hp-btn-primary', text: 'Create class code' });
+    const form = el('form', { class: 'fm-form' }, [
+      el('label', {}, ['Group name (only moderators see this)', label]),
+      el('label', {}, ['Country', country, el('datalist', { id: 'tt-countries' }, ['Nigeria', 'United States'].map((c) => el('option', { value: c })))]),
+      el('label', {}, ['Type of group', setting]),
+      el('label', {}, ['Most learners allowed', max]),
+      el('label', { class: 'fm-inline-label' }, [practice, ' Practice group (never counted in the public results)']),
+      submit, note
+    ]);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submit.disabled = true; note.textContent = 'Creating…';
+      const { data: code, error: err } = await db.rpc('trust_trail_admin_create', { p_label: label.value, p_country: country.value, p_setting: setting.value, p_max: Number(max.value), p_practice: practice.checked });
+      if (err) { submit.disabled = false; note.textContent = `Could not create the code: ${err.message}`; return; }
+      await trail(body, `Class code for ${label.value.trim()}: ${code}`);
+    });
+    const cards = (data || []).map((g) => {
+      const link = `${location.origin}/trust-trail.html#code=${g.code}`;
+      const msg = el('small', { class: 'fm-muted', role: 'status' });
+      return el('article', { class: 'fm-admin-card' }, [
+        el('div', { class: 'fm-admin-card-head' }, [el('strong', { text: `${g.code} · ${g.label}` }), el('small', { class: 'fm-muted', text: when(g.created_at) })]),
+        el('p', { class: 'fm-small', text: `${g.country} · ${SETTINGS[g.setting]} · ${g.active ? 'Open' : 'Closed'}${g.is_practice ? ' · Practice' : ''}` }),
+        el('p', { class: 'fm-small', text: `${g.started} started, ${g.finished} finished (limit ${g.max_learners})${g.finished ? `. Average ${g.before_avg} before, ${g.after_avg} after, out of 10` : ''}` }),
+        el('div', { class: 'fm-admin-row' }, [
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy learner link', onclick: async () => { try { await navigator.clipboard.writeText(link); msg.textContent = 'Link copied.'; } catch { msg.textContent = link; } } }),
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: g.active ? 'Close code' : 'Open again', onclick: async () => {
+            const { error: err } = await db.rpc('trust_trail_admin_set_active', { p_id: g.id, p_active: !g.active });
+            if (err) msg.textContent = err.message; else await trail(body);
+          } }), msg])
+      ]);
+    });
+    body.replaceChildren(
+      el('div', { class: 'fm-admin-bar' }, [el('h3', { class: 'fm-admin-h', text: 'Trust Trail class codes' }), el('a', { href: 'trust-trail-results.html', target: '_blank', rel: 'noopener', text: 'Public results' })]),
+      form, cards.length ? el('div', { class: 'fm-admin-list' }, cards) : el('p', { class: 'fm-empty', text: 'No class codes yet.' })
+    );
   }
 
   // ---------------------------------------------------------------- overview
