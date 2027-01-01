@@ -1,4 +1,4 @@
-﻿const WHSF_CACHE_NAME = 'whsf-pwa-v302';
+﻿const WHSF_CACHE_NAME = 'whsf-pwa-v303';
 const WHSF_OFFLINE_URL = '/offline.html';
 
 const WHSF_CORE_ASSETS = [
@@ -7,14 +7,23 @@ const WHSF_CORE_ASSETS = [
   '/about.html',
   '/mobile-app-admin.html',
   '/programs.html',
-  // Trust Trail works offline after one visit: keep these versions in step with trust-trail*.html
+  // Trust Trail works offline after one visit: keep these versions in step with trust-trail*.html and mil-app.html
   '/mil-lab.html',
   '/trust-trail.html',
   '/trust-trail-kit.html',
   '/trust-trail-results.html',
-  '/trust-trail.css?v=1',
+  '/trust-trail.css?v=2',
   '/trust-trail-data.js?v=1',
-  '/trust-trail.js?v=1',
+  '/trust-trail.js?v=2',
+  '/mil-app.html',
+  '/mil-app.webmanifest',
+  '/mil-app.css?v=1',
+  '/mil-app.js?v=1',
+  '/mil-lessons.js?v=1',
+  '/mil-guides.js?v=1',
+  '/assets/programs/mil-lab-team-800.jpg',
+  '/trust-trail-pcm.js?v=1',
+  '/assets/mil-icon-192.png',
   '/trust-trail-kit.js?v=1',
   '/trust-trail-results.js?v=1',
   '/styles.css?v=154',

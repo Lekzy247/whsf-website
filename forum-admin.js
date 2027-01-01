@@ -66,7 +66,7 @@
     const practice = el('input', { type: 'checkbox' });
     const submit = el('button', { type: 'submit', class: 'hp-btn hp-btn-primary', text: 'Create class code' });
     const form = el('form', { class: 'fm-form' }, [
-      el('label', {}, ['Group name (only moderators see this)', label]),
+      el('label', {}, ['Group name (shown on the private class report)', label]),
       el('label', {}, ['Country', country, el('datalist', { id: 'tt-countries' }, ['Nigeria', 'United States'].map((c) => el('option', { value: c })))]),
       el('label', {}, ['Type of group', setting]),
       el('label', {}, ['Most learners allowed', max]),
@@ -89,6 +89,12 @@
         el('p', { class: 'fm-small', text: `${g.started} started, ${g.finished} finished (limit ${g.max_learners})${g.finished ? `. Average ${g.before_avg} before, ${g.after_avg} after, out of 10` : ''}` }),
         el('div', { class: 'fm-admin-row' }, [
           el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy learner link', onclick: async () => { try { await navigator.clipboard.writeText(link); msg.textContent = 'Link copied.'; } catch { msg.textContent = link; } } }),
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy class report link', onclick: async () => {
+            const { data: key, error: err } = await db.rpc('trust_trail_admin_report_key', { p_id: g.id });
+            if (err || !key) { msg.textContent = err?.message || 'Could not get the report link.'; return; }
+            const report = `${location.origin}/mil-app.html#report/${key}`;
+            try { await navigator.clipboard.writeText(report); msg.textContent = 'Report link copied. Send it only to the teacher or group leader.'; } catch { msg.textContent = report; }
+          } }),
           el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: g.active ? 'Close code' : 'Open again', onclick: async () => {
             const { error: err } = await db.rpc('trust_trail_admin_set_active', { p_id: g.id, p_active: !g.active });
             if (err) msg.textContent = err.message; else await trail(body);
