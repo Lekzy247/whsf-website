@@ -12,6 +12,8 @@ const SUPABASE_KEY = 'sb_publishable_tA1TRg0XkBKKXZ5UwFbu4Q_qGIST2Xh';
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const IMAGES = 'https://www.worldhsfoundation.org/assets/social';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Accepts a pasted "ID: 123 456" as 123456. Anything that is not a plain number gives ''.
+const pageNumber = (v) => { const n = String(v || '').replace(/^\s*(page\s*)?id\s*[:=]?/i, '').replace(/[\s"'\u200b-\u200f\u202a-\u202e\ufeff]/g, ''); return /^\d+$/.test(n) ? n : ''; };
 const digest = (v) => createHash('sha256').update(String(v || '')).digest();
 const same = (a, b) => timingSafeEqual(digest(a), digest(b));
 
@@ -75,12 +77,14 @@ async function toInstagram(token, ig, post, text) {
 // Connection check: POST with "x-whsf-secret". Only reads from Meta, never posts, and never returns a token.
 async function check(response) {
   const token = process.env.META_ACCESS_TOKEN;
-  const page = process.env.META_PAGE_ID;
-  if (!token || !/^\d+$/.test(page || '')) return response.status(200).json({ connected: false, token: Boolean(token), pageIdIsANumber: /^\d+$/.test(page || '') });
-  const out = {};
+  const raw = process.env.META_PAGE_ID || '';
+  const page = pageNumber(raw);
+  if (!token) return response.status(200).json({ connected: false, token: false });
+  const out = { pageId: page ? 'ok' : { problem: 'not a number', length: raw.length, looksLikeALink: /https?:|facebook/i.test(raw), looksLikeAKey: /^\s*EAA/.test(raw) } };
   const step = async (name, run) => { try { out[name] = await run(); } catch (err) { out[name] = { error: err.message }; } };
   let account = {};
-  await step('page', async () => {
+  await step('pagesTheKeyCanUse', async () => (await graph(token, 'me/accounts?fields=id,name,link,tasks')).data.map(({ id, name, link, tasks }) => ({ id, name, link, tasks, saved: id === page })));
+  if (page) await step('page', async () => {
     account = await graph(token, `${page}?fields=name,link,access_token,instagram_business_account{id,username}`);
     return { name: account.name, link: account.link, pageToken: Boolean(account.access_token), instagram: account.instagram_business_account?.username || null };
   });
@@ -102,8 +106,8 @@ export default async function handler(request, response) {
   if (!cronSecret || !secret) return response.status(503).json({ error: 'Not configured.' });
   if (request.headers.authorization !== `Bearer ${cronSecret}`) return response.status(401).json({ error: 'Not allowed.' });
   const userToken = process.env.META_ACCESS_TOKEN;
-  const page = process.env.META_PAGE_ID;
-  if (!userToken || !/^\d+$/.test(page || '')) return response.status(200).json({ skipped: 'Facebook and Instagram are not connected yet.' });
+  const page = pageNumber(process.env.META_PAGE_ID);
+  if (!userToken || !page) return response.status(200).json({ skipped: 'Facebook and Instagram are not connected yet.' });
 
   let account;
   try { account = await graph(userToken, `${page}?fields=access_token,instagram_business_account`); }
