@@ -1,4 +1,5 @@
-// Publishes the next WHSF post (api/_social-posts.js) on the WHSF Facebook Page and its linked Instagram account.
+// Publishes the next WHSF post (api/_social-posts.js) on the WHSF Facebook Page, its linked Instagram account,
+// and the Zimbabwe and Malawi Facebook Pages once the owner has shared them with the WHSF Publisher key.
 // Vercel Cron calls it on Mondays, Wednesdays and Fridays with "Authorization: Bearer <CRON_SECRET>".
 // It does nothing until the owner adds META_ACCESS_TOKEN in Vercel. whsf_social_claim hands out one
 // post per platform per day, so a repeated call never posts twice.
@@ -10,6 +11,8 @@ import { POSTS } from './_social-posts.js';
 const SUPABASE_URL = 'https://ophymlgqnfilgxsuzcuz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_tA1TRg0XkBKKXZ5UwFbu4Q_qGIST2Xh';
 const PAGE = '106431044333082'; // facebook.com/worldhsfoundation (public number, from Meta)
+// Found by exact name among the Pages shared with our key: the number in a profile.php link is not always the Page number Meta's API uses.
+const COUNTRY_PAGES = { facebook_zimbabwe: 'World Humanitarian Support Foundation - Zimbabwe', facebook_malawi: 'World Humanitarian Support Foundation - Malawi' };
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const IMAGES = 'https://www.worldhsfoundation.org/assets/social';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,6 +43,9 @@ async function graph(token, path, body) {
   }
   return json;
 }
+
+const sharedPages = async (token, fields) => (await graph(token, `me/accounts?fields=${fields}&limit=50`)).data || [];
+const named = (pages, name) => pages.find((p) => String(p.name).trim() === name);
 
 async function toFacebook(token, page, post, text) {
   const urls = post.images.map((n) => `${IMAGES}/${n}.jpg`);
@@ -81,7 +87,11 @@ async function check(response) {
   const out = {};
   const step = async (name, run) => { try { out[name] = await run(); } catch (err) { out[name] = { error: err.message }; } };
   let account = {};
-  await step('pagesTheKeyCanUse', async () => (await graph(token, 'me/accounts?fields=id,name,link,tasks')).data.map(({ id, name, link, tasks }) => ({ id, name, link, tasks, saved: id === page })));
+  await step('pagesTheKeyCanUse', async () => {
+    const pages = await sharedPages(token, 'id,name,link,tasks');
+    out.countryPages = Object.fromEntries(Object.entries(COUNTRY_PAGES).map(([k, name]) => { const p = named(pages, name); return [k, p ? (p.tasks?.includes('CREATE_CONTENT') ? 'ready' : 'shared, but cannot post') : 'not shared with the key yet']; }));
+    return pages.map(({ id, name, link, tasks }) => ({ id, name, link, tasks, saved: id === page }));
+  });
   await step('page', async () => {
     account = await graph(token, `${page}?fields=name,username,link,access_token,instagram_business_account{id,username}`);
     return { name: account.name, username: account.username, link: account.link, pageToken: Boolean(account.access_token), instagram: account.instagram_business_account?.username || null };
@@ -114,19 +124,31 @@ export default async function handler(request, response) {
   const ig = account.instagram_business_account?.id;
 
   const report = {};
-  for (const platform of ig ? ['facebook', 'instagram'] : ['facebook']) {
+  const publish = async (platform, send) => {
     let turn;
     try { [turn] = await rpc('whsf_social_claim', { p_secret: secret, p_platform: platform }); }
-    catch (err) { console.error('social-post claim', err.message); report[platform] = 'could not read the schedule'; continue; }
-    if (!turn) { report[platform] = 'already posted today'; continue; }
+    catch (err) { console.error('social-post claim', err.message); report[platform] = 'could not read the schedule'; return; }
+    if (!turn) { report[platform] = 'already posted today'; return; }
     const post = POSTS[turn.turn % POSTS.length];
     const text = post.text.replace('{jobs}', turn.new_jobs >= 10 ? String(turn.new_jobs) : 'More');
     let status = 'posted'; let remote = null; let problem = null;
-    try { remote = platform === 'facebook' ? await toFacebook(token, page, post, text) : await toInstagram(token, ig, post, text); }
+    try { remote = await send(post, text); }
     catch (err) { status = err.refused ? 'failed' : 'unknown'; problem = err.message; console.error(`social-post ${platform}`, err.message); }
     await rpc('whsf_social_result', { p_secret: secret, p_id: turn.id, p_key: post.key, p_status: status, p_remote: remote, p_error: problem }).catch((e) => console.error('social-post result', e.message));
     report[platform] = `${post.key}: ${status}`;
-  }
+  };
+  await publish('facebook', (post, text) => toFacebook(token, page, post, text));
+  if (ig) await publish('instagram', (post, text) => toInstagram(token, ig, post, text));
+
+  // Country Pages come last, so a problem there never holds up the main accounts.
+  try {
+    const pages = await sharedPages(userToken, 'id,name,access_token');
+    for (const [platform, name] of Object.entries(COUNTRY_PAGES)) {
+      const p = named(pages, name);
+      if (p?.access_token) await publish(platform, (post, text) => toFacebook(p.access_token, p.id, post, text));
+      else report[platform] = 'this Page is not shared with the key yet';
+    }
+  } catch (err) { console.error('social-post country pages', err.message); report.countryPages = 'could not read the shared Pages'; }
   if (!ig) report.instagram = 'no Instagram account is linked to this Page';
   console.log('social-post', JSON.stringify(report));
   return response.status(200).json(report);
