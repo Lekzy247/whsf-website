@@ -325,10 +325,10 @@ const pathContent = {
   },
   certificate: {
     label: 'Certificate pathway',
-    title: 'Verify a WHSF certificate online.',
-    copy: 'Students, schools, partners and employers can confirm certificates using the certificate number shown on the PDF.',
-    primaryText: 'Verify certificate',
-    primaryHref: 'verify-certificate.html',
+    title: 'Confirm a WHSF certificate.',
+    copy: 'Students, schools, partners and employers can ask WHSF to confirm a certificate using the number shown on it.',
+    primaryText: 'Contact WHSF',
+    primaryHref: 'contact.html',
     secondaryText: 'Ask for certificate help',
     secondaryHref: 'contact.html',
     interest: 'Certificate help'
@@ -1429,9 +1429,9 @@ const whsfAssistantAnswers = [
   {
     keys: ['certificate', 'verify certificate', 'certificate verification', 'certificate number', 'pdf certificate'],
     title: 'Certificate verification',
-    answer: 'You can verify a WHSF e-learning certificate by entering the certificate number on the verification page. If a certificate is valid, the portal shows the learner, course, issue date and download link when available.',
-    link: 'verify-certificate.html',
-    linkText: 'Open certificate verification'
+    answer: 'To confirm a WHSF certificate, send the certificate number and learner name to info@worldhsfoundation.org. The WHSF team checks it against our records and replies by email.',
+    link: 'contact.html',
+    linkText: 'Contact WHSF'
   },
   {
     keys: ['employee', 'staff', 'staff verification', 'employee verification', 'identity', 'phone number'],
@@ -1477,17 +1477,10 @@ const whsfAssistantAnswers = [
   },
   {
     keys: ['e-classroom', 'classroom', 'course', 'student', 'lesson', 'assignment', 'certificate course', 'learning'],
-    title: 'WHSF classroom',
-    answer: 'Learners enrolled in a WHSF programme can sign in to the WHSF classroom to view lessons, submit assignments, track progress and receive certificates. Certificates can be checked on the Verify Certificate page.',
-    link: 'e-classroom-login.html',
-    linkText: 'Learner sign in'
-  },
-  {
-    keys: ['admin', 'teacher', 'teacher dashboard', 'course management', 'students'],
-    title: 'Teacher/Admin dashboard',
-    answer: 'Authorized WHSF staff can manage courses, students, lessons, assignments and certificates through the e-learning admin dashboard. Admin or teacher access must be approved by WHSF.',
-    link: 'e-classroom-admin.html',
-    linkText: 'Open admin dashboard'
+    title: 'WHSF courses',
+    answer: 'The online classroom is closed for now. Free media and information lessons are open in the MIL Lab web app, with no account needed. If you studied in the classroom and need your records or certificate, email info@worldhsfoundation.org.',
+    link: 'mil-app.html',
+    linkText: 'Open free lessons'
   },
   {
     keys: ['fraud', 'scam', 'fake', 'fake whatsapp', 'whatsapp scam', 'fake facebook', 'facebook page', 'fake employee', 'fake number', 'financial promotion', 'promotion', 'impersonation', 'investment scam'],
