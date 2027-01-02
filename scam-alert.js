@@ -3,14 +3,14 @@
   const form = document.querySelector('[data-scam-check]');
   if (!form) return;
   const out = form.querySelector('[data-scam-result]');
-  const SOCIAL = { 'facebook.com': '/worldhsfoundation', 'instagram.com': '/worldhsfoundation', 'linkedin.com': '/company/worldhsfoundation', 'youtube.com': '/channel/ucidbbll3icqi2d90ztfhfoq', 'paypal.com': '/us/fundraiser/charity/1450337' };
+  const SOCIAL = { 'facebook.com': '/worldhsfoundation', 'instagram.com': '/worldhsfamerica', 'linkedin.com': '/company/worldhsfoundation', 'youtube.com': '/channel/ucidbbll3icqi2d90ztfhfoq', 'paypal.com': '/us/fundraiser/charity/1450337' };
 
   function check(raw) {
     const v = raw.trim().replace(/^mailto:/i, '');
     if (!v) return null;
     if (/^\+?[\d\s().-]{7,}$/.test(v)) return { kind: 'phone' };
     if (/^[^\s@/]+@[^\s@/]+$/.test(v)) return { kind: 'email', ok: v.toLowerCase() === 'info@worldhsfoundation.org', domain: v.toLowerCase().endsWith('@worldhsfoundation.org') };
-    if (/^@?worldhsfoundation$/i.test(v)) return { kind: 'handle' };
+    if (/^@?worldhsf(oundation|america)$/i.test(v)) return { kind: 'handle' };
     let url;
     try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : `https://${v}`); } catch { return { kind: 'other' }; }
     if (!/^https?:$/.test(url.protocol) || url.username || url.password || !url.hostname.includes('.')) return { kind: 'other' };
