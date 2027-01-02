@@ -150,6 +150,7 @@
       ['Grants portal', 'Search Grants.gov, EU and verified funders.', 'grants.html', true],
       ['Grant matching', 'Save a profile and get deadline alerts.', 'grants-account.html', true]]],
     ['Learn', [
+      ['Digital Safety course', 'Six short lessons, a practical project and a certificate.', 'learn.html#digital-safety', true],
       ['MIL Lab app', 'Check a post, take short lessons and run a class. Works offline.', 'mil-app.html', true],
       ['Trust Trail', 'Test how well you spot false posts, before and after.', 'trust-trail.html', true],
       ['WHSF programmes', 'Digital Skills, Girls in ICT, and Robotics and Drones.', 'programs.html', true],

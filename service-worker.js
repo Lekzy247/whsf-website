@@ -1,4 +1,4 @@
-﻿const WHSF_CACHE_NAME = 'whsf-pwa-v306';
+﻿const WHSF_CACHE_NAME = 'whsf-pwa-v307';
 const WHSF_OFFLINE_URL = '/offline.html';
 
 const WHSF_CORE_ASSETS = [
@@ -18,7 +18,12 @@ const WHSF_CORE_ASSETS = [
   '/mil-app.html',
   '/mil-app.webmanifest',
   '/mil-app.css?v=1',
-  '/mil-app.js?v=1',
+  '/mil-app.js?v=2',
+  '/learn.html',
+  '/learn.css?v=1',
+  '/learn.js?v=1',
+  '/learn-digital-safety.js?v=1',
+  '/assets/home/girls-in-ai-africa.jpg',
   '/mil-lessons.js?v=1',
   '/mil-guides.js?v=1',
   '/assets/programs/mil-lab-team-800.jpg',
