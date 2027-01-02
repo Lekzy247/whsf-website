@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Mira is the WHSF assistant for programmes, e-Classroom, certificates, volunteering, donations and support guidance."
+      content="Mira is the WHSF assistant for programmes, certificates, volunteering, donations and support guidance."
     />
     <meta name="theme-color" content="#c93635" />
     <meta property="og:title" content="Mira | WHSF AI Assistant" />
@@ -72,7 +72,7 @@
             <p class="eyebrow">Mira, WHSF Assistant</p>
             <h1 id="assistant-title">Fast guidance for learners, volunteers, partners and visitors.</h1>
             <p class="hero-lead">
-              Ask about WHSF programmes, e-Classroom access, certificate verification, volunteering, donations,
+              Ask about WHSF programmes, certificates, volunteering, donations,
               partnership and support. Mira helps visitors find the right next step quickly.
             </p>
             <div class="hero-actions">
@@ -119,12 +119,12 @@
             <div id="assistant-messages" class="assistant-messages" aria-live="polite">
               <div class="assistant-message bot">
                 <span>Mira</span>
-                <p>Hello, I’m Mira. Ask me about WHSF programmes, e-Classroom, certificates, volunteering, donations or support.</p>
+                <p>Hello, I’m Mira. Ask me about WHSF programmes, certificates, volunteering, donations or support.</p>
               </div>
             </div>
 
             <div class="assistant-quick-actions" aria-label="Suggested questions">
-              <button type="button">How do I join e-Classroom?</button>
+              <button type="button">How do I join a programme?</button>
               <button type="button">How do I verify a certificate?</button>
               <button type="button">How can I volunteer?</button>
               <button type="button">What programmes does WHSF run?</button>
@@ -150,12 +150,12 @@
           <article class="reveal">
             <span>01</span>
             <h3>Student and course guidance</h3>
-            <p>Help learners find e-Classroom courses, continue lessons, submit assignments and understand certificates.</p>
+            <p>Help learners find the right programme and understand certificates.</p>
           </article>
           <article class="reveal delay-one">
             <span>02</span>
             <h3>Certificate verification</h3>
-            <p>Guide employers, schools and partners to verify WHSF certificates using the certificate number or QR code.</p>
+            <p>Guide employers, schools and partners to confirm a WHSF certificate by email.</p>
           </article>
           <article class="reveal delay-two">
             <span>03</span>
@@ -198,14 +198,14 @@
         {
           terms: ['e-classroom', 'classroom', 'course', 'lesson', 'student', 'login', 'register', 'enrol', 'enroll'],
           reply:
-            'Enrolled learners can sign in to the WHSF classroom to continue lessons, submit assignments and access certificates. To find a programme, see the Programs page.',
-          link: { label: 'Learner sign in', url: 'e-classroom-login.html' }
+            'WHSF programmes are listed on the Programs page. The online classroom is closed for now. If you studied there and need your records or certificate, email info@worldhsfoundation.org.',
+          link: { label: 'See programmes', url: 'programs.html' }
         },
         {
           terms: ['certificate', 'verify', 'verification', 'qr', 'number', 'completion'],
           reply:
-            'WHSF certificates can be verified online using the certificate number printed on the certificate or through the QR code. The verification page confirms the learner, course and issue date from WHSF records.',
-          link: { label: 'Verify certificate', url: 'verify-certificate.html' }
+            'To confirm a WHSF certificate, send the certificate number and learner name to info@worldhsfoundation.org. The WHSF team checks it against our records and replies by email.',
+          link: { label: 'Contact WHSF', url: 'contact.html' }
         },
         {
           terms: ['volunteer', 'mentor', 'join', 'support', 'help whsf'],
@@ -216,7 +216,7 @@
         {
           terms: ['partner', 'partnership', 'sponsor', 'donor', 'collaborate', 'organisation', 'organization'],
           reply:
-            'Partners can collaborate with WHSF on technology training, scholarships, equipment support, e-Classroom delivery, community outreach, disability inclusion and climate-smart innovation. WHSF can also provide impact reporting for funders.',
+            'Partners can collaborate with WHSF on technology training, scholarships, equipment support, training delivery, community outreach, disability inclusion and climate-smart innovation. WHSF can also provide impact reporting for funders.',
           link: { label: 'View impact dashboard', url: 'impact-dashboard.html' }
         },
         {
@@ -269,7 +269,7 @@
         if (match) return match;
         return {
           reply:
-            'I can help with WHSF programmes, e-Classroom, certificates, volunteering, donations, partnerships and support. If your question is specific or urgent, please contact WHSF directly through the Help Center.',
+            'I can help with WHSF programmes, certificates, volunteering, donations, partnerships and support. If your question is specific or urgent, please contact WHSF directly through the Help Center.',
           link: { label: 'Contact support', url: 'help-center.html' }
         };
       }
