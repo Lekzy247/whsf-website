@@ -98,7 +98,8 @@
         el('p', { class: 'fm-small', text: `${g.country} · ${SETTINGS[g.setting]} · ${g.active ? 'Open' : 'Closed'}${g.is_practice ? ' · Practice' : ''}` }),
         el('p', { class: 'fm-small', text: `${g.started} started, ${g.finished} finished (limit ${g.max_learners})${g.finished ? `. Average ${g.before_avg} before, ${g.after_avg} after, out of 10` : ''}` }),
         el('div', { class: 'fm-admin-row' }, [
-          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy learner link', onclick: () => copyLink(link, msg, 'Link copied.') }),
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy Trust Trail link', onclick: () => copyLink(link, msg, 'Trust Trail link copied.') }),
+          el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy Digital Safety link', onclick: () => copyLink(`${location.origin}/learn.html#code=${g.code}`, msg, 'Digital Safety course link copied.') }),
           el('button', { type: 'button', class: 'hp-btn hp-btn-outline', text: 'Copy class report link', onclick: () => {
             if (!reportKeys[g.id]) { msg.textContent = 'Could not get the report link. Refresh the page and try again.'; return; }
             copyLink(`${location.origin}/mil-app.html#report/${reportKeys[g.id]}`, msg, 'Report link copied. Send it only to the teacher or group leader.');

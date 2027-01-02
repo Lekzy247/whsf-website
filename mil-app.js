@@ -128,14 +128,17 @@
   async function report(box, part = '') {
     const sample = part === 'sample';
     const say = (title, text) => show(box, el('h1', { text: title }), el('p', { text }), link('For schools and trainers', '#teach', 'tt-btn-outline'));
-    let d = SAMPLE;
+    let d = SAMPLE; let courses = [];
     if (!sample) {
       if (!/^[0-9a-f-]{36}$/i.test(part)) return say('This report link is not complete', 'Copy the whole link that WHSF sent you and open it again.');
       show(box, el('h1', { text: 'Class report' }), el('p', { role: 'status', text: 'Loading the report…' }));
       try {
-        const res = await fetch(API, { method: 'POST', headers: { apikey: API_KEY, Authorization: `Bearer ${API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: part }) });
-        if (!res.ok) throw new Error(String(res.status));
-        d = await res.json();
+        const ask = async (url) => {
+          const res = await fetch(url, { method: 'POST', headers: { apikey: API_KEY, Authorization: `Bearer ${API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: part }) });
+          if (!res.ok) throw new Error(String(res.status));
+          return res.json();
+        };
+        [d, courses] = await Promise.all([ask(API), ask(API.replace('trust_trail_group_report', 'learn_group_report'))]);
       } catch { if (location.hash === `#report/${part}`) { say('The report could not be loaded', 'Check your internet connection, then open the link again.'); } return; }
       if (location.hash !== `#report/${part}`) return;
       if (!d) return say('We could not find this report', 'Check the link with WHSF. It may have been copied wrongly.');
@@ -147,6 +150,7 @@
     show(box, 
       sample ? el('p', { class: 'tt-draft', text: 'Sample only. These numbers are made up.' }) : null,
       el('h1', { text: `Class report: ${d.label}` }),
+      courses?.length ? el('h2', { text: 'Trust Trail' }) : null,
       el('p', { class: 'tt-lead', text: `${d.finished} of ${d.started} learners finished both tests.${d.practice ? ' This is a practice group, so it is not counted in the public results.' : ''}` }),
       ...(ready ? [
         el('div', { class: 'ma-cols ma-cols-3' }, [bar('All 10 posts', d.before, d.after, 10), bar('False posts spotted', d.before_false, d.after_false, 5), bar('True posts trusted', d.before_true, d.after_true, 5)]),
@@ -154,6 +158,9 @@
           el('ol', { class: 'ma-missed' }, missed.map((x) => { const p = posts[x.form][x.n - 1]; return el('li', {}, [el('p', { class: 'ma-quote', text: p.text }), el('p', {}, [el('strong', { text: `${d.finished - x.right} of ${d.finished} got this wrong. ` }), `It is ${p.ok ? 'trustworthy' : 'false or misleading'}. ${p.why}`])]); }))]),
         el('p', { class: 'tt-small', text: 'Scores are group averages. They show short-term change in this activity, not proof that habits changed later.' })
       ] : [el('p', { text: 'Scores appear after five learners finish both tests. This protects each learner’s privacy.' })]),
+      ...(courses || []).map((c) => el('section', {}, [
+        el('h2', { text: `Course: ${c.title}` }), el('p', { text: `${c.finished} of ${c.started} learners finished both tests.` }),
+        c.after === undefined ? el('p', { text: 'Scores appear after five learners finish both tests.' }) : bar('All 10 questions', c.before, c.after, 10)])),
       el('div', { class: 'tt-actions tt-noprint' }, [btn('Print or save as PDF', () => window.print()), link('For schools and trainers', '#teach', 'tt-btn-outline')])
     );
     const h = $('h1', box); h.tabIndex = -1; h.focus({ preventScroll: true }); document.title = 'Class report | WHSF MIL Lab';
@@ -195,6 +202,7 @@
     show(box, 
       el('h1', { text: 'Learn' }), el('p', { text: 'Six short lessons, each with one question. Do them in any order.' }),
       el('ol', { class: 'ma-list' }, LESSONS.map((x) => el('li', {}, [el('a', { href: `#learn/${x.n}` }, [el('strong', { text: `${x.n}. ${x.title}` }), el('span', { text: state.lessons[x.n] ? 'Finished' : x.lead })])]))),
+      el('h2', { text: 'Full course' }), el('ul', { class: 'ma-list' }, [el('li', {}, [el('a', { href: 'learn.html#digital-safety' }, [el('strong', { text: 'Digital Safety, with a certificate' }), el('span', { text: 'Protect your accounts, money and family. About 90 minutes.' })])])]),
       el('h2', { text: 'Quick practice' }), el('p', { text: 'Short posts to judge, one at a time.' }), link('Start practising', '#learn/practice', 'tt-btn-outline')
     );
   }

@@ -144,6 +144,38 @@
   ],
   "redirects": [
     {
+      "source": "/verify-certificate",
+      "has": [
+        {
+          "type": "query",
+          "key": "number"
+        }
+      ],
+      "destination": "/learn.html",
+      "permanent": false
+    },
+    {
+      "source": "/verify-certificate.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "number"
+        }
+      ],
+      "destination": "/learn.html",
+      "permanent": false
+    },
+    {
+      "source": "/certificate",
+      "destination": "/learn.html#check",
+      "permanent": false
+    },
+    {
+      "source": "/check-certificate",
+      "destination": "/learn.html#check",
+      "permanent": false
+    },
+    {
       "source": "/donate",
       "destination": "/donor-portal.html",
       "permanent": true
@@ -239,7 +271,7 @@
       "permanent": true
     },
     {
-      "source": "/:page(about|programs|impact-dashboard|contact|transparency|governance|newsroom|grants|mil-lab|mil-app|trust-trail|responsible-ai|corporate-partnerships|donor-portal|verify-certificate|student-projects|opportunities|media-library|help-center|privacy-policy|child-safeguarding-policy)",
+      "source": "/:page(about|programs|impact-dashboard|contact|transparency|governance|newsroom|grants|mil-lab|mil-app|learn|trust-trail|responsible-ai|corporate-partnerships|donor-portal|verify-certificate|student-projects|opportunities|media-library|help-center|privacy-policy|child-safeguarding-policy)",
       "destination": "/:page.html",
       "permanent": true
     },

@@ -326,9 +326,9 @@ const pathContent = {
   certificate: {
     label: 'Certificate pathway',
     title: 'Confirm a WHSF certificate.',
-    copy: 'Students, schools, partners and employers can ask WHSF to confirm a certificate using the number shown on it.',
-    primaryText: 'Contact WHSF',
-    primaryHref: 'contact.html',
+    copy: 'Students, schools, partners and employers can check a certificate with its number and the name on it.',
+    primaryText: 'Check a certificate',
+    primaryHref: 'learn.html#check',
     secondaryText: 'Ask for certificate help',
     secondaryHref: 'contact.html',
     interest: 'Certificate help'
@@ -1429,9 +1429,9 @@ const whsfAssistantAnswers = [
   {
     keys: ['certificate', 'verify certificate', 'certificate verification', 'certificate number', 'pdf certificate'],
     title: 'Certificate verification',
-    answer: 'To confirm a WHSF certificate, send the certificate number and learner name to info@worldhsfoundation.org. The WHSF team checks it against our records and replies by email.',
-    link: 'contact.html',
-    linkText: 'Contact WHSF'
+    answer: 'Open Check a certificate and type the certificate number and the name exactly as they appear. It tells you straight away if they match our records. If they do not match, email info@worldhsfoundation.org.',
+    link: 'learn.html#check',
+    linkText: 'Check a certificate'
   },
   {
     keys: ['employee', 'staff', 'staff verification', 'employee verification', 'identity', 'phone number'],
@@ -1478,9 +1478,9 @@ const whsfAssistantAnswers = [
   {
     keys: ['e-classroom', 'classroom', 'course', 'student', 'lesson', 'assignment', 'certificate course', 'learning'],
     title: 'WHSF courses',
-    answer: 'The online classroom is closed for now. Free media and information lessons are open in the MIL Lab web app, with no account needed. If you studied in the classroom and need your records or certificate, email info@worldhsfoundation.org.',
-    link: 'mil-app.html',
-    linkText: 'Open free lessons'
+    answer: 'WHSF Learn has a free Digital Safety course with a certificate, and no account is needed. Free media and information lessons are in the MIL Lab web app. If you studied in the old online classroom and need your records, email info@worldhsfoundation.org.',
+    link: 'learn.html',
+    linkText: 'Open WHSF Learn'
   },
   {
     keys: ['fraud', 'scam', 'fake', 'fake whatsapp', 'whatsapp scam', 'fake facebook', 'facebook page', 'fake employee', 'fake number', 'financial promotion', 'promotion', 'impersonation', 'investment scam'],
