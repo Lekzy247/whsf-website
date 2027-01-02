@@ -1,4 +1,4 @@
-﻿const WHSF_CACHE_NAME = 'whsf-pwa-v310';
+﻿const WHSF_CACHE_NAME = 'whsf-pwa-v311';
 const WHSF_OFFLINE_URL = '/offline.html';
 
 const WHSF_CORE_ASSETS = [
@@ -17,8 +17,9 @@ const WHSF_CORE_ASSETS = [
   '/trust-trail.js?v=2',
   '/mil-app.html',
   '/mil-app.webmanifest',
-  '/mil-app.css?v=1',
-  '/mil-app.js?v=2',
+  '/mil-app.css?v=2',
+  '/mil-check.js?v=1',
+  '/mil-app.js?v=3',
   '/learn.html',
   '/learn.css?v=1',
   '/learn.js?v=1',
@@ -100,6 +101,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // A message shared from another app into the installed MIL Lab. It goes after the #, which browsers never send to a server.
+  if (event.request.method === 'POST' && new URL(event.request.url).pathname === '/check-shared') {
+    event.respondWith(event.request.formData().then((form) => {
+      const text = ['title', 'text', 'url'].map((k) => form.get(k)).filter(Boolean).join(' ').slice(0, 4000);
+      return Response.redirect(`/mil-app.html#check/text=${encodeURIComponent(text)}`, 303);
+    }).catch(() => Response.redirect('/mil-app.html#check', 303)));
+    return;
+  }
   if (event.request.method !== 'GET') return;
 
   const requestUrl = new URL(event.request.url);
