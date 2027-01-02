@@ -7,6 +7,7 @@
 
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { POSTS } from './_social-posts.js';
+import { CALENDAR, SPRING } from './_social-calendar.js';
 
 const SUPABASE_URL = 'https://ophymlgqnfilgxsuzcuz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_tA1TRg0XkBKKXZ5UwFbu4Q_qGIST2Xh';
@@ -122,13 +123,15 @@ export default async function handler(request, response) {
   const token = account.access_token || userToken;
   const ig = account.instagram_business_account?.id;
 
+  const key = CALENDAR[new Date().toISOString().slice(0, 10)];
+  const planned = key && [...SPRING, ...POSTS].find((p) => p.key === key);
   const report = {};
   const publish = async (platform, send) => {
     let turn;
     try { [turn] = await rpc('whsf_social_claim', { p_secret: secret, p_platform: platform }); }
     catch (err) { console.error('social-post claim', err.message); report[platform] = 'could not read the schedule'; return; }
     if (!turn) { report[platform] = 'already posted today'; return; }
-    const post = POSTS[turn.turn % POSTS.length];
+    const post = planned || POSTS[turn.turn % POSTS.length];
     const text = post.text.replace('{jobs}', turn.new_jobs >= 10 ? String(turn.new_jobs) : 'More');
     let status = 'posted'; let remote = null; let problem = null;
     try { remote = await send(post, text); }
