@@ -4,6 +4,7 @@
 // post per platform per day, so a repeated call never posts twice.
 // Meta docs: pages-api/posts (Page photos and feed), instagram-platform/content-publishing (media, media_publish).
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { POSTS } from './_social-posts.js';
 
 const SUPABASE_URL = 'https://ophymlgqnfilgxsuzcuz.supabase.co';
@@ -11,6 +12,8 @@ const SUPABASE_KEY = 'sb_publishable_tA1TRg0XkBKKXZ5UwFbu4Q_qGIST2Xh';
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const IMAGES = 'https://www.worldhsfoundation.org/assets/social';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const digest = (v) => createHash('sha256').update(String(v || '')).digest();
+const same = (a, b) => timingSafeEqual(digest(a), digest(b));
 
 async function rpc(name, args) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
@@ -69,8 +72,31 @@ async function toInstagram(token, ig, post, text) {
   return (await graph(token, `${ig}/media_publish`, { creation_id: container })).id;
 }
 
+// Connection check: POST with "x-whsf-secret". Only reads from Meta, never posts, and never returns a token.
+async function check(response) {
+  const token = process.env.META_ACCESS_TOKEN;
+  const page = process.env.META_PAGE_ID;
+  if (!token || !/^\d+$/.test(page || '')) return response.status(200).json({ connected: false, token: Boolean(token), pageIdIsANumber: /^\d+$/.test(page || '') });
+  const out = {};
+  const step = async (name, run) => { try { out[name] = await run(); } catch (err) { out[name] = { error: err.message }; } };
+  let account = {};
+  await step('page', async () => {
+    account = await graph(token, `${page}?fields=name,link,access_token,instagram_business_account{id,username}`);
+    return { name: account.name, link: account.link, pageToken: Boolean(account.access_token), instagram: account.instagram_business_account?.username || null };
+  });
+  await step('key', async () => {
+    const { data } = await graph(token, `debug_token?input_token=${encodeURIComponent(token)}`);
+    return { valid: data.is_valid, expires: data.expires_at || 'never', scopes: data.scopes };
+  });
+  const ig = account.instagram_business_account?.id;
+  if (ig) await step('instagramPublishing', async () => (await graph(account.access_token || token, `${ig}/content_publishing_limit?fields=quota_usage,config`)).data);
+  return response.status(200).json(out);
+}
+
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
+  const checkSecret = process.env.OFFICIAL_ALERT_SECRET;
+  if (request.method === 'POST' && checkSecret && same(request.headers['x-whsf-secret'], checkSecret)) return check(response);
   const cronSecret = process.env.CRON_SECRET;
   const secret = process.env.JOBS_INGEST_SECRET;
   if (!cronSecret || !secret) return response.status(503).json({ error: 'Not configured.' });
