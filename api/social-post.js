@@ -1,6 +1,6 @@
 // Publishes the next WHSF post (api/_social-posts.js) on the WHSF Facebook Page and its linked Instagram account.
 // Vercel Cron calls it on Mondays, Wednesdays and Fridays with "Authorization: Bearer <CRON_SECRET>".
-// It does nothing until the owner adds META_ACCESS_TOKEN and META_PAGE_ID in Vercel. whsf_social_claim hands out one
+// It does nothing until the owner adds META_ACCESS_TOKEN in Vercel. whsf_social_claim hands out one
 // post per platform per day, so a repeated call never posts twice.
 // Meta docs: pages-api/posts (Page photos and feed), instagram-platform/content-publishing (media, media_publish).
 
@@ -9,11 +9,10 @@ import { POSTS } from './_social-posts.js';
 
 const SUPABASE_URL = 'https://ophymlgqnfilgxsuzcuz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_tA1TRg0XkBKKXZ5UwFbu4Q_qGIST2Xh';
+const PAGE = '106431044333082'; // facebook.com/worldhsfoundation (public number, from Meta)
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const IMAGES = 'https://www.worldhsfoundation.org/assets/social';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// Accepts a pasted "ID: 123 456" as 123456. Anything that is not a plain number gives ''.
-const pageNumber = (v) => { const n = String(v || '').replace(/^\s*(page\s*)?id\s*[:=]?/i, '').replace(/[\s"'\u200b-\u200f\u202a-\u202e\ufeff]/g, ''); return /^\d+$/.test(n) ? n : ''; };
 const digest = (v) => createHash('sha256').update(String(v || '')).digest();
 const same = (a, b) => timingSafeEqual(digest(a), digest(b));
 
@@ -77,16 +76,15 @@ async function toInstagram(token, ig, post, text) {
 // Connection check: POST with "x-whsf-secret". Only reads from Meta, never posts, and never returns a token.
 async function check(response) {
   const token = process.env.META_ACCESS_TOKEN;
-  const raw = process.env.META_PAGE_ID || '';
-  const page = pageNumber(raw);
-  if (!token) return response.status(200).json({ connected: false, token: false });
-  const out = { pageId: page ? 'ok' : { problem: 'not a number', length: raw.length, looksLikeALink: /https?:|facebook/i.test(raw), looksLikeAKey: /^\s*EAA/.test(raw) } };
+  const page = PAGE;
+  if (!token) return response.status(200).json({ connected: false });
+  const out = {};
   const step = async (name, run) => { try { out[name] = await run(); } catch (err) { out[name] = { error: err.message }; } };
   let account = {};
   await step('pagesTheKeyCanUse', async () => (await graph(token, 'me/accounts?fields=id,name,link,tasks')).data.map(({ id, name, link, tasks }) => ({ id, name, link, tasks, saved: id === page })));
-  if (page) await step('page', async () => {
-    account = await graph(token, `${page}?fields=name,link,access_token,instagram_business_account{id,username}`);
-    return { name: account.name, link: account.link, pageToken: Boolean(account.access_token), instagram: account.instagram_business_account?.username || null };
+  await step('page', async () => {
+    account = await graph(token, `${page}?fields=name,username,link,access_token,instagram_business_account{id,username}`);
+    return { name: account.name, username: account.username, link: account.link, pageToken: Boolean(account.access_token), instagram: account.instagram_business_account?.username || null };
   });
   await step('key', async () => {
     const { data } = await graph(token, `debug_token?input_token=${encodeURIComponent(token)}`);
@@ -106,8 +104,8 @@ export default async function handler(request, response) {
   if (!cronSecret || !secret) return response.status(503).json({ error: 'Not configured.' });
   if (request.headers.authorization !== `Bearer ${cronSecret}`) return response.status(401).json({ error: 'Not allowed.' });
   const userToken = process.env.META_ACCESS_TOKEN;
-  const page = pageNumber(process.env.META_PAGE_ID);
-  if (!userToken || !page) return response.status(200).json({ skipped: 'Facebook and Instagram are not connected yet.' });
+  const page = PAGE;
+  if (!userToken) return response.status(200).json({ skipped: 'Facebook and Instagram are not connected yet.' });
 
   let account;
   try { account = await graph(userToken, `${page}?fields=access_token,instagram_business_account`); }
