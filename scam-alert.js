@@ -5,7 +5,7 @@
   const out = form.querySelector('[data-scam-result]');
   const SOCIAL = { 'facebook.com': '/worldhsfoundation', 'instagram.com': '/worldhsfamerica', 'linkedin.com': '/company/worldhsfoundation', 'youtube.com': '/channel/ucidbbll3icqi2d90ztfhfoq', 'paypal.com': '/us/fundraiser/charity/1450337' };
 
-  const FB_PAGES = ['100070022510173', '100069253866752']; // Zimbabwe, Malawi
+  const FB_PAGES = ['100070022510173', '100857685541639', '100069253866752', '108288904780713', '106431044333082']; // Zimbabwe, Malawi (each has two numbers), main Page
 
   function check(raw) {
     const v = raw.trim().replace(/^mailto:/i, '');
@@ -21,7 +21,7 @@
     const path = url.pathname.replace(/\/+$/, '').toLowerCase();
     if (host === 'facebook.com') {
       const ids = url.searchParams.getAll('id');
-      const id = path === '/profile.php' ? (ids.length === 1 ? ids[0] : '') : (path.match(/^\/people\/[^/]+\/(\d+)$/) || [])[1];
+      const id = path === '/profile.php' ? (ids.length === 1 ? ids[0] : '') : (path.match(/^\/(?:people\/[^/]+\/)?(\d+)$/) || [])[1];
       if (FB_PAGES.includes(id)) return { kind: 'link', ok: true };
     }
     return { kind: 'link', ok: Object.hasOwn(SOCIAL, host) && path === SOCIAL[host] };

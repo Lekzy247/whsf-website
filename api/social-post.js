@@ -11,8 +11,8 @@ import { POSTS } from './_social-posts.js';
 const SUPABASE_URL = 'https://ophymlgqnfilgxsuzcuz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_tA1TRg0XkBKKXZ5UwFbu4Q_qGIST2Xh';
 const PAGE = '106431044333082'; // facebook.com/worldhsfoundation (public number, from Meta)
-// Found by exact name among the Pages shared with our key: the number in a profile.php link is not always the Page number Meta's API uses.
-const COUNTRY_PAGES = { facebook_zimbabwe: 'World Humanitarian Support Foundation - Zimbabwe', facebook_malawi: 'World Humanitarian Support Foundation - Malawi' };
+// Page numbers from Meta's API (the number in a profile.php link is a different one).
+const COUNTRY_PAGES = { facebook_zimbabwe: '100857685541639', facebook_malawi: '108288904780713' };
 const GRAPH = 'https://graph.facebook.com/v27.0';
 const IMAGES = 'https://www.worldhsfoundation.org/assets/social';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,7 +45,6 @@ async function graph(token, path, body) {
 }
 
 const sharedPages = async (token, fields) => (await graph(token, `me/accounts?fields=${fields}&limit=50`)).data || [];
-const named = (pages, name) => pages.find((p) => String(p.name).trim() === name);
 
 async function toFacebook(token, page, post, text) {
   const urls = post.images.map((n) => `${IMAGES}/${n}.jpg`);
@@ -89,7 +88,7 @@ async function check(response) {
   let account = {};
   await step('pagesTheKeyCanUse', async () => {
     const pages = await sharedPages(token, 'id,name,link,tasks');
-    out.countryPages = Object.fromEntries(Object.entries(COUNTRY_PAGES).map(([k, name]) => { const p = named(pages, name); return [k, p ? (p.tasks?.includes('CREATE_CONTENT') ? 'ready' : 'shared, but cannot post') : 'not shared with the key yet']; }));
+    out.countryPages = Object.fromEntries(Object.entries(COUNTRY_PAGES).map(([k, id]) => { const p = pages.find((x) => x.id === id); return [k, p ? (p.tasks?.includes('CREATE_CONTENT') ? 'ready' : 'shared, but cannot post') : 'not shared with the key yet']; }));
     return pages.map(({ id, name, link, tasks }) => ({ id, name, link, tasks, saved: id === page }));
   });
   await step('page', async () => {
@@ -143,8 +142,8 @@ export default async function handler(request, response) {
   // Country Pages come last, so a problem there never holds up the main accounts.
   try {
     const pages = await sharedPages(userToken, 'id,name,access_token');
-    for (const [platform, name] of Object.entries(COUNTRY_PAGES)) {
-      const p = named(pages, name);
+    for (const [platform, id] of Object.entries(COUNTRY_PAGES)) {
+      const p = pages.find((x) => x.id === id);
       if (p?.access_token) await publish(platform, (post, text) => toFacebook(p.access_token, p.id, post, text));
       else report[platform] = 'this Page is not shared with the key yet';
     }
