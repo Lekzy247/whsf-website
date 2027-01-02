@@ -94,7 +94,7 @@
     if (image) { image.src = programme.image; image.alt = programme.imageAlt; }
     const stats = document.querySelector('[data-programme-stats]');
     const metrics = programme.metricIds.map(id => data.metrics.find(metric => metric.id === id)).filter(Boolean);
-    if (stats) stats.innerHTML = metrics.length ? metrics.map(metric => `<article class="programme-stat"><strong>${escapeHtml(metric.display)}</strong><span>${escapeHtml(metric.label)}</span></article>`).join('') : '<p class="pending-measure">A verified programme-specific beneficiary total has not yet been published. WHSF can add it here after internal validation.</p>';
+    if (stats) stats.innerHTML = metrics.length ? metrics.map(metric => `<article class="programme-stat"><strong>${escapeHtml(metric.display)}</strong><span>${escapeHtml(metric.label)}</span></article>`).join('') : '<p class="pending-measure">A total for this programme has not been published yet.</p>';
     const outcomes = document.querySelector('[data-programme-outcome-list]');
     if (outcomes) outcomes.innerHTML = programme.outcomes.map(item => `<li>${escapeHtml(item)}</li>`).join('');
     const indicators = document.querySelector('[data-programme-indicator-list]');
