@@ -1,4 +1,4 @@
-﻿const WHSF_CACHE_NAME = 'whsf-pwa-v304';
+﻿const WHSF_CACHE_NAME = 'whsf-pwa-v305';
 const WHSF_OFFLINE_URL = '/offline.html';
 
 const WHSF_CORE_ASSETS = [
@@ -48,8 +48,6 @@ const WHSF_CORE_ASSETS = [
   '/milestone.css',
   '/programme-girls-in-ict.html',
   '/programme-robotics-drones.html',
-  '/programme-agrismart-ai.html',
-  '/programme-ai-career-connect.html',
   '/governance.html',
   '/transparency.html',
   '/responsible-ai.html',
@@ -73,8 +71,6 @@ const WHSF_CORE_ASSETS = [
   '/assets/contact/whsf-contact-learner.jpg',
   '/assets/programs/whsf-drone-practical-header.jpg',
   '/assets/awards/london-data-center-world-award-2025-winner.jpg',
-  '/assets/programs/agrismart-ai-programme.jpg',
-  '/assets/programs/ai-career-connect-programme.jpg',
   '/assets/programs/media-information-library.jpg'
 ];
 

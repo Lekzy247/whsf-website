@@ -336,7 +336,7 @@ const pathContent = {
   programme: {
     label: 'Programme pathway',
     title: 'Find a WHSF programme that fits your goals.',
-    copy: 'Explore AgriSmart AI, AI Career Connect, Media Information Library, the STEM Robotic & Drone Programme, ICT Girls Club, TechWomen and Tech Excursions & Events.',
+    copy: 'Explore the MIL Lab, Media Information Library, the STEM Robotic & Drone Programme, ICT Girls Club, TechWomen and Tech Excursions & Events.',
     primaryText: 'View programmes',
     primaryHref: 'programs.html',
     secondaryText: 'Request programme info',
@@ -1464,7 +1464,7 @@ const whsfAssistantAnswers = [
   {
     keys: ['innovation building', 'support building', 'fundraising dashboard', 'devices donated', 'corporate partners', 'construction milestones', 'building project'],
     title: 'Innovation Support Building',
-    answer: 'The WHSF Innovation Support Building page presents a project-support dashboard concept with total project cost, funds raised, devices donated, construction milestones, corporate partners and beneficiaries.',
+    answer: 'The Innovation Support Building is a planned WHSF hub for robotics, AI, cybersecurity and accessible technology learning. It is at the planning stage.',
     link: 'innovation-support-building.html',
     linkText: 'Open Innovation Support Building'
   },
@@ -1513,23 +1513,16 @@ const whsfAssistantAnswers = [
   {
     keys: ['program', 'programme', 'programs', 'technology programmes', 'join programme'],
     title: 'WHSF technology programmes',
-    answer: 'Current WHSF programmes include AgriSmart AI, AI Career Connect, Media Information Library, the STEM Robotic & Drone Programme, Girls in ICT Club and TechWomen pathways, and Tech Excursions & Events. Each programme has a dedicated page with practical learning, resources and next steps.',
+    answer: 'Current WHSF programmes include the Media Information Library and MIL Lab, the STEM Robotic & Drone Programme, Girls in ICT Club and TechWomen pathways, and Tech Excursions & Events. Each programme has a dedicated page with practical learning, resources and next steps.',
     link: 'programs.html',
     linkText: 'Explore all programmes'
   },
   {
-    keys: ['agrismart', 'agriculture', 'climate smart', 'farming', 'rural girls'],
-    title: 'AgriSmart AI',
-    answer: 'AgriSmart AI equips rural and peri-urban girls and young women with climate-smart agriculture, sustainability, digital tools and applied technology skills.',
-    link: 'programme-agrismart-ai.html',
-    linkText: 'About AgriSmart AI'
-  },
-  {
     keys: ['career connect', 'ai career', 'career guidance', 'jobs', 'resume', 'interview', 'skills passport'],
-    title: 'AI Career Connect',
-    answer: 'AI Career Connect helps learners and professionals explore career pathways, build job-ready skills, prepare resumes and interviews, connect with mentors and discover global opportunities.',
-    link: 'programme-ai-career-connect.html',
-    linkText: 'About AI Career Connect'
+    title: 'WHSF Career Center',
+    answer: 'The Career Center in the WHSF Forum lists jobs in African countries and remote roles. Members can also find mentors and funding opportunities.',
+    link: 'forum.html#careers',
+    linkText: 'Open the Forum'
   },
   {
     keys: ['media information library', 'mil', 'media literacy', 'fact checking', 'responsible ai', 'cyber safety', 'podcast'],
@@ -1608,7 +1601,7 @@ function getAssistantAnswer(question) {
 
   return {
     title: 'WHSF support',
-    answer: 'Welcome to WHSF. Ask me about AgriSmart AI, AI Career Connect, Media Information Library, the STEM Robotic & Drone Programme, Tech Excursions, e-learning, certificate or staff verification, partnerships, donations, volunteering and impact. For a personal case, please contact WHSF directly.',
+    answer: 'Welcome to WHSF. Ask me about the MIL Lab, Media Information Library, the STEM Robotic & Drone Programme, Tech Excursions, e-learning, certificate or staff verification, partnerships, donations, volunteering and impact. For a personal case, please contact WHSF directly.',
     link: 'contact.html',
     linkText: 'Chat with WHSF support'
   };

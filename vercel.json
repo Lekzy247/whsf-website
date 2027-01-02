@@ -2,18 +2,43 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "crons": [
-    { "path": "/api/jobs-sync", "schedule": "0 5 * * *" },
-    { "path": "/api/opportunities-sync", "schedule": "30 5 * * *" },
-    { "path": "/api/org-safety-scan", "schedule": "15 6 * * *" },
-    { "path": "/api/weekly-email", "schedule": "0 7 * * 1" },
-    { "path": "/api/social-post", "schedule": "0 16 * * 1,3,5" }
+    {
+      "path": "/api/jobs-sync",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/opportunities-sync",
+      "schedule": "30 5 * * *"
+    },
+    {
+      "path": "/api/org-safety-scan",
+      "schedule": "15 6 * * *"
+    },
+    {
+      "path": "/api/weekly-email",
+      "schedule": "0 7 * * 1"
+    },
+    {
+      "path": "/api/social-post",
+      "schedule": "0 16 * * 1,3,5"
+    }
   ],
   "functions": {
-    "api/jobs-sync.js": { "maxDuration": 300 },
-    "api/opportunities-sync.js": { "maxDuration": 180 },
-    "api/org-safety-scan.js": { "maxDuration": 180 },
-    "api/weekly-email.js": { "maxDuration": 120 },
-    "api/social-post.js": { "maxDuration": 180 }
+    "api/jobs-sync.js": {
+      "maxDuration": 300
+    },
+    "api/opportunities-sync.js": {
+      "maxDuration": 180
+    },
+    "api/org-safety-scan.js": {
+      "maxDuration": 180
+    },
+    "api/weekly-email.js": {
+      "maxDuration": 120
+    },
+    "api/social-post.js": {
+      "maxDuration": 180
+    }
   },
   "rewrites": [
     {
@@ -154,32 +179,32 @@
     },
     {
       "source": "/agrismart",
-      "destination": "/programme-agrismart-ai.html",
+      "destination": "/programs.html",
       "permanent": true
     },
     {
       "source": "/agrismart/:path*",
-      "destination": "/programme-agrismart-ai.html",
+      "destination": "/programs.html",
       "permanent": true
     },
     {
       "source": "/agrismart-app.html",
-      "destination": "/programme-agrismart-ai.html",
+      "destination": "/programs.html",
       "permanent": true
     },
     {
       "source": "/mobile-app.html",
-      "destination": "/programme-agrismart-ai.html",
+      "destination": "/programs.html",
       "permanent": true
     },
     {
       "source": "/ai-career-connect",
-      "destination": "/programme-ai-career-connect.html",
+      "destination": "/programs.html",
       "permanent": true
     },
     {
       "source": "/ai-career-connect/:path*",
-      "destination": "/programme-ai-career-connect.html",
+      "destination": "/programs.html",
       "permanent": true
     },
     {
@@ -200,6 +225,31 @@
     {
       "source": "/partner-sponsor",
       "destination": "/corporate-partnerships.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-agrismart-ai.html",
+      "destination": "/programs.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-ai-career-connect.html",
+      "destination": "/programs.html",
+      "permanent": true
+    },
+    {
+      "source": "/techbridge-global.html",
+      "destination": "/programs.html",
+      "permanent": true
+    },
+    {
+      "source": "/impact",
+      "destination": "/impact-dashboard.html",
+      "permanent": true
+    },
+    {
+      "source": "/:page(about|programs|impact-dashboard|contact|transparency|governance|newsroom|grants|mil-lab|mil-app|trust-trail|responsible-ai|corporate-partnerships|donor-portal|verify-certificate|student-projects|opportunities|media-library|help-center|privacy-policy|child-safeguarding-policy)",
+      "destination": "/:page.html",
       "permanent": true
     }
   ]

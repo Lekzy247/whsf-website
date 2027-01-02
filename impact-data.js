@@ -78,42 +78,6 @@ window.WHSF_IMPACT_DATA = {
       ],
       indicators: ["Learners completing practical sessions", "Devices and learning kits used", "Schools and communities reached", "Learners returning to education"],
       url: "programme-robotics-drones.html"
-    },
-    "agrismart-ai": {
-      onImpactPage: false, // owner removed this programme from the Impact page (2026-10-13)
-      title: "AgriSmart AI",
-      shortTitle: "AgriSmart AI",
-      eyebrow: "Climate-smart innovation",
-      summary: "A gender-responsive programme connecting girls aged 12–24 with climate-smart agriculture, sustainability and applied technology.",
-      image: "assets/programs/agrismart-ai-programme.jpg",
-      imageAlt: "Agricultural analytics beside a healthy climate-smart crop",
-      metricIds: [],
-      regions: ["Rural Nigeria", "Peri-urban Nigeria"],
-      outcomes: [
-        "Practical awareness of climate-smart agriculture",
-        "Confidence using digital tools for agricultural learning",
-        "Stronger links between sustainability and livelihoods"
-      ],
-      indicators: ["Learners aged 12–24 enrolled", "Training sessions completed", "Climate-smart demonstrations delivered", "Participant projects or livelihood applications"],
-      url: "programme-agrismart-ai.html"
-    },
-    "career-pathways": {
-      onImpactPage: false, // owner removed this programme from the Impact page (2026-10-13)
-      title: "AI Career Connect",
-      shortTitle: "AI Career Connect",
-      eyebrow: "Skills and opportunity",
-      summary: "AI-supported education, career guidance, mentorship and opportunity pathways for learners and professionals.",
-      image: "assets/programs/ai-career-connect-programme.jpg",
-      imageAlt: "Network connecting education, mentorship, skills and opportunities",
-      metricIds: ["women"],
-      regions: ["Global", "Online"],
-      outcomes: [
-        "Improved access to career information and mentorship",
-        "Job-ready skills and professional development",
-        "Connections to education and opportunity pathways"
-      ],
-      indicators: ["Learner profiles created", "Mentorship matches", "Courses completed", "Interviews, placements or education transitions"],
-      url: "programme-ai-career-connect.html"
     }
   }
 };

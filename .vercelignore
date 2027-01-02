@@ -8,3 +8,8 @@ README.md
 .env.example
 vercel-redeploy.txt
 .redeploy-clean-site
+
+# Pages taken offline (kept in Git)
+programme-agrismart-ai.html
+programme-ai-career-connect.html
+techbridge-global.html
