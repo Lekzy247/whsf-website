@@ -5,6 +5,8 @@
   const out = form.querySelector('[data-scam-result]');
   const SOCIAL = { 'facebook.com': '/worldhsfoundation', 'instagram.com': '/worldhsfamerica', 'linkedin.com': '/company/worldhsfoundation', 'youtube.com': '/channel/ucidbbll3icqi2d90ztfhfoq', 'paypal.com': '/us/fundraiser/charity/1450337' };
 
+  const FB_PAGES = ['100070022510173', '100069253866752']; // Zimbabwe, Malawi
+
   function check(raw) {
     const v = raw.trim().replace(/^mailto:/i, '');
     if (!v) return null;
@@ -17,6 +19,11 @@
     const host = url.hostname.toLowerCase().replace(/^(www|m|web)\./, '');
     if (host === 'worldhsfoundation.org') return { kind: 'link', ok: true };
     const path = url.pathname.replace(/\/+$/, '').toLowerCase();
+    if (host === 'facebook.com') {
+      const ids = url.searchParams.getAll('id');
+      const id = path === '/profile.php' ? (ids.length === 1 ? ids[0] : '') : (path.match(/^\/people\/[^/]+\/(\d+)$/) || [])[1];
+      if (FB_PAGES.includes(id)) return { kind: 'link', ok: true };
+    }
     return { kind: 'link', ok: Object.hasOwn(SOCIAL, host) && path === SOCIAL[host] };
   }
 
