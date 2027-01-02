@@ -171,6 +171,11 @@
       "permanent": false
     },
     {
+      "source": "/check",
+      "destination": "/mil-app.html#check",
+      "permanent": false
+    },
+    {
       "source": "/check-certificate",
       "destination": "/learn.html#check",
       "permanent": false

@@ -399,6 +399,8 @@
 .ml-text li { padding: 12px 16px; border-radius: 12px; color: var(--wx-text); font-size: 17px; line-height: 1.5; }
 .ml-text li b { color: var(--wx-wine); font-weight: 800; }
 .ml-pause { min-height: 44px; margin-top: 16px; padding: 0 18px; border: 1px solid var(--wx-line-strong); border-radius: 10px; background: #fff; color: var(--wx-wine); font: 700 15px/1 var(--font-ui); cursor: pointer; }
+.ml-try { display: inline-flex; align-items: center; min-height: 46px; box-sizing: border-box; margin: 16px 8px 0 0; padding: 0 20px; border-radius: 10px; background: var(--wx-wine); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
+.ml-try:hover { background: var(--wx-wine-deep); }
 .ml-pause:hover { background: var(--wx-soft); }
 .ml-pause[hidden], .ml-run { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) {

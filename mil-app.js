@@ -65,9 +65,9 @@
     show(box, 
       el('section', { class: 'ma-hero' }, [
         el('div', {}, [
-          el('h1', { text: 'Know what to trust before you share it' }),
-          el('p', { text: 'Check a post in five questions. Learn to spot scams, false news and AI fakes. Free, with no account.' }),
-          el('div', { class: 'tt-actions' }, [link('Check a post', '#check', 'ma-btn-gold'), link(step === 'start' ? 'Start the Trust Trail' : 'Open the Trust Trail', '#trail', 'ma-btn-clear')])
+          el('h1', { text: 'Is this message real?' }),
+          el('p', { text: 'Paste it here to see the warning signs, before you pay, click or share. Free, private and no account.' }),
+          el('div', { class: 'tt-actions' }, [link('Check a message', '#check', 'ma-btn-gold'), link(step === 'start' ? 'Start the Trust Trail' : 'Open the Trust Trail', '#trail', 'ma-btn-clear')])
         ]),
         el('img', { src: 'assets/programs/mil-lab-team-800.jpg', alt: 'Four members of the WHSF team clapping together in an office', width: '800', height: '435' })
       ]),
@@ -94,7 +94,7 @@
       el('h1', { text: g.title }), el('p', { class: 'tt-lead', text: g.lead }),
       el('ul', { class: 'tt-list' }, g.points.map((p) => el('li', { text: p }))),
       g.help ? el('section', {}, [el('h2', { text: 'Get help' }), sites(g.help)]) : null,
-      el('h2', { text: 'What would you do?' }), ...quiz(g.quiz, GUIDES.indexOf(g) + 2, () => link('Check a post', '#check'))
+      el('h2', { text: 'What would you do?' }), ...quiz(g.quiz, GUIDES.indexOf(g) + 2, () => link('Check a message', '#check'))
     );
   }
 
@@ -166,31 +166,132 @@
     const h = $('h1', box); h.tabIndex = -1; h.focus({ preventScroll: true }); document.title = 'Class report | WHSF MIL Lab';
   }
 
-  function check(box) {
-    const form = el('form', { novalidate: true }, QUESTIONS.map((x) => el('fieldset', { class: 'ma-q' }, [
-      el('legend', { text: x.q }),
-      el('div', { class: 'ma-opts' }, x.a.map(([v, text]) => el('label', {}, [el('input', { type: 'radio', name: x.id, value: v }), el('span', { text })])))
-    ])));
+  // ---- Is this message real? Four screens: Spot, Verify, Create, Amplify. The message is kept in memory only, never saved or sent.
+  const SCAN = window.WHSF_CHECK; const ASK = ['who', 'else', 'photo']; const PARTS = ['spot', 'verify', 'create', 'amplify'];
+  const SITE = 'https://www.worldhsfoundation.org/check';
+  let job = null; let draft = ''; let logo;
+  const stepBar = (now) => el('ol', { class: 'mc-steps', 'aria-label': 'Steps' }, PARTS.map((p, i) => el('li', { class: i < PARTS.indexOf(now) ? 'is-done' : null, 'aria-current': p === now ? 'step' : null, text: p[0].toUpperCase() + p.slice(1) })));
+  const go = (part) => { location.hash = `#check/${part}`; };
+  const HELP = () => el('details', { class: 'mc-help' }, [el('summary', { text: 'I already paid, clicked or shared a code' }), el('ol', { class: 'tt-list' }, [
+    'Call your bank or mobile money company now, on the number on your card or their official website. Ask them to stop the payment and block the card.',
+    'Change the password of the account, and of any other account with the same password. Turn on two-step verification.',
+    'If you shared a WhatsApp code, open WhatsApp and register your number again. This signs the other person out.',
+    'Tell family and friends, so nobody sends money to someone using your name.',
+    'Keep the messages and receipts, and report it to the police or your country’s fraud office.'
+  ].map((text) => el('li', { text }))), el('p', {}, ['This can happen to anyone. ', el('a', { href: 'scam-alert.html', text: 'Read the WHSF scam alert' })])]);
+
+  function check(box, part = '') {
+    if (part.startsWith('text=')) { // a message shared from another app (see service-worker.js)
+      try { draft = decodeURIComponent(part.slice(5)).slice(0, 4000); } catch { draft = ''; }
+      history.replaceState(null, '', '#check'); part = '';
+    }
+    if (!part || (!job && PARTS.includes(part))) { if (part) history.replaceState(null, '', '#check'); return ask1(box); }
+    return ({ spot, verify, create, amplify })[part] ? ({ spot, verify, create, amplify })[part](box) : ask1(box);
+  }
+  function ask1(box) {
     const note = el('p', { class: 'tt-note', role: 'status' });
-    form.append(note, el('button', { type: 'submit', class: 'tt-btn', text: 'See what to do' }));
+    const area = el('textarea', { id: 'mc-text', class: 'mc-text', rows: '6', maxlength: '4000', placeholder: 'Press and hold, then choose Paste', 'aria-describedby': 'mc-private' });
+    area.value = draft; area.addEventListener('input', () => { draft = area.value; });
+    const form = el('form', { novalidate: true }, [el('label', { for: 'mc-text', class: 'mc-label', text: 'Paste the message here' }), area, el('p', { id: 'mc-private', class: 'tt-small', text: 'Your message stays on this device. WHSF never sees it.' }), note,
+      el('div', { class: 'tt-actions' }, [el('button', { type: 'submit', class: 'tt-btn', text: 'Check this message' }), btn('Use an example', () => { draft = area.value = 'Congratulations! Your number has won a $5,000 grant. Pay $15 today to claim it: bit.ly/claim-grant'; area.focus(); }, 'tt-btn-outline')])]);
     form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const got = new FormData(form); const missing = QUESTIONS.find((x) => !got.get(x.id));
-      if (missing) { note.textContent = 'Answer every question first.'; form.querySelector(`[name="${missing.id}"]`).focus(); return; }
-      const stop = QUESTIONS.filter((x) => x.stop && got.get(x.id) === x.stop); const flags = QUESTIONS.filter((x) => x.flag && got.get(x.id) === x.flag);
-      const title = stop.length ? 'Stop. This could be a scam.' : flags.length ? 'Do not share it yet.' : 'Looks well supported.';
-      const text = stop.length ? 'Messages that ask for money, a PIN or a code are often scams, even when they look official.' : flags.length ? 'There is still something to check:' : 'You know the source and found it elsewhere. If you share it, include the source.';
-      const todo = [...stop, ...flags];
-      show(box, 
-        el('div', { class: `ma-verdict ${stop.length ? 'is-stop' : flags.length ? 'is-wait' : 'is-ok'}` }, [el('h1', { text: title, tabindex: '-1' }), el('p', { text })]),
-        todo.length ? el('ul', { class: 'tt-list' }, todo.map((x) => el('li', { text: x.tip }))) : null,
-        el('p', { class: 'tt-small', text: 'This is a guide based on your answers. It cannot tell you for certain that something is true.' }),
-        el('h2', { text: 'Free tools to check with' }), tools(),
-        el('div', { class: 'tt-actions' }, [btn('Check another post', () => { check(box); top(box); })])
-      );
-      top(box);
+      e.preventDefault(); const text = area.value.trim();
+      if (text.length < 8) { note.textContent = 'Paste or type the message first.'; area.focus(); return; }
+      job = { text, found: SCAN.scan(text), answers: {} }; go('spot');
     });
-    show(box, el('h1', { text: 'Check before you share' }), el('p', { text: 'Think of the post, message or video. Your answers stay on this device.' }), form);
+    show(box, el('h1', { text: 'Is this message real?' }), el('p', { text: 'Paste a message you are not sure about. See the warning signs and what to do next.' }), form,
+      el('section', { class: 'mc-other' }, [el('h2', { text: 'Is it a photo, video or voice note?' }), el('p', { text: 'Answer five quick questions about it instead.' }), btn('Check a photo, video or voice note', () => { job = { text: '', found: null, answers: {} }; go('verify'); }, 'tt-btn-outline')]), HELP());
+  }
+  const again = (kind = 'tt-btn-outline') => btn('Check another message', () => { job = null; draft = ''; location.hash = '#check'; }, kind);
+  function marked(text, signs) {
+    const out = el('blockquote', { class: 'mc-msg' }); let at = 0;
+    SCAN.ranges(signs).forEach(([a, b]) => { out.append(text.slice(at, a), el('mark', { text: text.slice(a, b) })); at = b; });
+    out.append(text.slice(at)); return out;
+  }
+  function spot(box) {
+    const { text, found } = job; if (!found) return verify(box);
+    const n = found.signs.length; const count = `${n} warning sign${n === 1 ? '' : 's'}`;
+    const [kind, title, lead] = found.level === 'stop' ? ['is-stop', 'Stop. This looks like a scam.', `We found ${count}. Do not pay, reply, click or share a code.`]
+      : found.level === 'care' ? ['is-wait', 'Be careful with this one.', `We found ${count}. Check it before you act or share.`]
+      : ['is-plain', 'We found no common warning signs.', 'This does not prove it is real. A careful scam can look normal, so check the facts too.'];
+    show(box, stepBar('spot'), el('div', { class: `ma-verdict ${kind}` }, [el('h1', { text: title }), el('p', { text: lead })]),
+      found.english ? null : el('p', { class: 'mc-lang', text: 'This message may not be in English. The checker knows English only, so it can miss signs here.' }),
+      el('h2', { text: n ? 'What we found in the message' : 'The message' }), marked(text, found.signs),
+      n ? el('ul', { class: 'mc-signs' }, found.signs.map((s) => el('li', {}, [el('strong', { text: s.title }), el('span', { text: s.why })]))) : null,
+      el('div', { class: 'tt-actions' }, [link('Next: check the facts', '#check/verify'), again()]),
+      HELP(), el('p', { class: 'tt-small', text: 'This is a guide, not proof. If it could be from a real company or person, contact them on a number you already have.' }));
+  }
+  function result() {
+    const got = job.answers; const all = job.found ? QUESTIONS.filter((x) => ASK.includes(x.id)) : QUESTIONS;
+    const stop = all.filter((x) => x.stop && got[x.id] === x.stop); const flags = all.filter((x) => x.flag && got[x.id] === x.flag); const level = job.found?.level;
+    if (level === 'stop' || stop.length) return { kind: 'is-stop', title: 'Treat it as a scam.', text: 'Do not pay, reply or share it. Block the sender. If it could be real, contact the company or person on a number you already have.', todo: stop };
+    if (flags.length) return { kind: 'is-wait', title: 'Do not share it yet.', text: 'There is still something to check:', todo: flags };
+    if (level === 'care') return { kind: 'is-wait', title: 'You found support for it. Still take care.', text: 'The facts may be right, but the message has warning signs. Use the official website, not the message.', todo: [] };
+    return { kind: 'is-ok', title: 'It looks well supported.', text: 'You know the source and found it elsewhere. If you share it, say where it came from.', todo: [] };
+  }
+  function verify(box) {
+    const ask = job.found ? QUESTIONS.filter((x) => ASK.includes(x.id)) : QUESTIONS; const scam = job.found?.level === 'stop';
+    const words = job.text ? SCAN.keywords(job.text) : '';
+    const search = el('input', { type: 'search', id: 'mc-search', class: 'mc-input', value: words, maxlength: '150' });
+    const finder = words ? el('form', { class: 'mc-search' }, [el('label', { for: 'mc-search', class: 'mc-label', text: 'Search the web for it' }), search, el('p', { class: 'tt-small', text: 'These words go to Google when you press Search. Take out any names or private details first.' }), el('button', { type: 'submit', class: 'tt-btn tt-btn-outline', text: 'Search' })]) : null;
+    finder?.addEventListener('submit', (e) => { e.preventDefault(); if (search.value.trim()) window.open(`https://www.google.com/search?q=${encodeURIComponent(`${search.value.trim()} scam`)}`, '_blank', 'noopener,noreferrer'); });
+    const note = el('p', { class: 'tt-note', role: 'status' }); const out = el('div', { class: 'mc-out' });
+    const form = el('form', { novalidate: true }, ask.map((x) => el('fieldset', { class: 'ma-q' }, [
+      el('legend', { text: x.q }),
+      el('div', { class: 'ma-opts' }, x.a.map(([v, text]) => el('label', {}, [el('input', { type: 'radio', name: x.id, value: v, checked: job.answers[x.id] === v }), el('span', { text })])))
+    ])));
+    form.append(note, el('button', { type: 'submit', class: 'tt-btn', text: 'See the result' }));
+    const finish = (move) => {
+      const r = result(); job.done = true;
+      const head = el('h2', { text: r.title, tabindex: '-1' });
+      out.replaceChildren(el('div', { class: `ma-verdict ${r.kind}` }, [head, el('p', { text: r.text })]),
+        r.todo.length ? el('ul', { class: 'tt-list' }, r.todo.map((x) => el('li', { text: x.tip }))) : '',
+        el('p', { class: 'tt-small', text: 'This is a guide based on the message and your answers. It cannot tell you for certain that something is true.' }),
+        el('div', { class: 'tt-actions' }, [link(r.kind === 'is-ok' ? 'Next: make a poster' : 'Next: make a warning poster', '#check/create'), again()]));
+      if (move) { head.focus({ preventScroll: true }); out.scrollIntoView({ block: 'start' }); }
+    };
+    form.addEventListener('change', () => { ask.forEach((x) => { job.answers[x.id] = new FormData(form).get(x.id); }); if (job.done) finish(false); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); const missing = ask.find((x) => !job.answers[x.id]);
+      if (missing) { note.textContent = 'Answer every question first.'; form.querySelector(`[name="${missing.id}"]`).focus(); return; }
+      note.textContent = ''; finish(true);
+    });
+    show(box, stepBar('verify'), el('h1', { text: 'Check the facts' }),
+      scam ? el('p', {}, ['The warning signs are strong enough to stop here. You can ', el('a', { href: '#check/create', text: 'go straight to a warning poster' }), ', or check more below.']) : el('p', { text: job.found ? 'Three quick questions. Search first if you are not sure.' : 'Think of the photo, video or voice note. Your answers stay on this device.' }),
+      finder, form, out, el('h2', { text: 'Free tools to check with' }), tools());
+    if (job.done) finish(false);
+  }
+  const posterFor = () => { job.say ||= job.found?.signs[0]?.say || (job.answers.money === 'yes' ? 'family' : job.answers.rush === 'yes' ? 'rush' : 'share'); return job.say; };
+  const getLogo = () => { logo ||= new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'assets/whsf-logo.jpg'; }); return logo; };
+  const paint = async (canvas) => { const say = posterFor(); canvas.setAttribute('aria-label', `Poster: ${SCAN.POSTERS[say].join('. ')}`); await SCAN.draw(canvas, say, job.tall, await getLogo()); };
+  function create(box) {
+    const say = posterFor(); const canvas = el('canvas', { class: 'mc-poster', role: 'img', width: '1080', height: '1080' });
+    const list = [...new Set([...(job.found?.signs || []).map((s) => s.say), say, 'share', ...Object.keys(SCAN.POSTERS)])];
+    const pick = el('select', { id: 'mc-pick', class: 'mc-input' }, list.map((k) => el('option', { value: k, selected: k === say, text: SCAN.POSTERS[k][0] })));
+    pick.addEventListener('change', () => { job.say = pick.value; paint(canvas); });
+    const shape = el('fieldset', { class: 'ma-q' }, [el('legend', { text: 'Shape' }), el('div', { class: 'ma-opts' }, [['', 'Post (square)'], ['1', 'Status or story (tall)']].map(([v, text]) => el('label', {}, [el('input', { type: 'radio', name: 'mc-shape', value: v, checked: Boolean(v) === Boolean(job.tall), onchange: () => { job.tall = Boolean(v); paint(canvas); } }), el('span', { text })])))]);
+    show(box, stepBar('create'), el('h1', { text: 'Warn other people' }), el('p', { text: 'Your poster is ready. Change the words or shape if you like.' }),
+      el('div', { class: 'mc-make' }, [canvas, el('div', {}, [el('label', { for: 'mc-pick', class: 'mc-label', text: 'Message' }), pick, shape, el('p', { class: 'tt-small', text: 'The poster does not show the message you checked, or your name.' }), link('Next: share it', '#check/amplify')])]));
+    paint(canvas);
+  }
+  function amplify(box) {
+    const words = SCAN.POSTERS[posterFor()]; const text = `${words.join('. ').replace('?.', '?')} Check a message for free: ${SITE}`;
+    const canvas = el('canvas', { class: 'mc-poster', role: 'img', width: '1080', height: '1080' }); const note = el('p', { class: 'tt-note', role: 'status' });
+    let file = null; const actions = el('div', { class: 'tt-actions' });
+    const saveIt = btn('Save the picture', () => { if (!file) return; const a = el('a', { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); note.textContent = 'Saved. Look in your photos or downloads.'; }, 'tt-btn-outline');
+    actions.append(saveIt);
+    paint(canvas).then(() => canvas.toBlob((blob) => {
+      if (!blob) { note.textContent = 'The picture could not be made on this device. You can still share the words.'; saveIt.remove(); return; }
+      file = new File([blob], 'check-before-you-share.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) { saveIt.before(btn('Share the poster', async () => { try { await navigator.share({ files: [file], text }); note.textContent = 'Thank you for warning others.'; } catch (e) { if (e.name !== 'AbortError') note.textContent = 'Sharing did not work here. Save the picture, then add it to your post.'; } })); }
+    }, 'image/png'));
+    const copy = btn('Copy the words', async () => { try { await navigator.clipboard.writeText(text); note.textContent = 'Copied.'; } catch { note.textContent = text; } }, 'tt-btn-outline');
+    const out = (name, href, span) => el('li', {}, [el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, [el('strong', { text: name }), el('span', { text: span })])]);
+    show(box, stepBar('amplify'), el('h1', { text: 'Share it where it helps' }), el('p', { text: 'Start with the people who got the same message: your family, class or community group.' }),
+      el('div', { class: 'mc-make' }, [canvas, el('div', {}, [actions, el('div', { class: 'tt-actions' }, [copy]), note])]),
+      el('h2', { text: 'Share the words and link' }), el('ul', { class: 'ma-list' }, [
+        out('WhatsApp', `https://wa.me/?text=${encodeURIComponent(text)}`, 'Send to a person or group'), out('Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE)}`, 'Post the link'), out('WHSF Forum', 'forum.html', 'Warn other members')]),
+      el('div', { class: 'mc-end' }, [el('h2', { text: 'Well done' }), el('p', { text: 'You spotted, verified, created and amplified. Now someone else can spot the next one.' }), el('div', { class: 'tt-actions' }, [again(''), link('Practise with more posts', '#learn/practice', 'tt-btn-outline')])]));
   }
   const tools = () => sites(TOOLS);
   const sites = (all) => el('ul', { class: 'ma-list' }, all.map(([name, href, text]) => el('li', {}, [el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, [el('strong', { text: name }), el('span', { text: `${text}. Needs internet.` })])])));
@@ -332,7 +433,7 @@
   const top = (box) => { const h = $('h1', box); window.scrollTo(0, 0); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   function route(first) {
     quiet();
-    const [name, part] = location.hash.slice(1).split('/');
+    const hash = location.hash.slice(1); const cut = hash.indexOf('/'); const name = cut < 0 ? hash : hash.slice(0, cut); const part = cut < 0 ? undefined : hash.slice(cut + 1);
     const view = VIEWS.includes(name) ? name : /^code=|^lang=/.test(name) ? 'trail' : 'home';
     VIEWS.forEach((v) => { $(`[data-view="${v}"]`).hidden = v !== view; });
     document.querySelectorAll('[data-to]').forEach((a) => { if (a.dataset.to === (view === 'you' ? 'learn' : view === 'report' ? 'teach' : view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

@@ -1,7 +1,7 @@
 {
   "name": "WHSF MIL Lab",
   "short_name": "MIL Lab",
-  "description": "Check posts before you share, take the Trust Trail and learn media and AI literacy. Free, no account, works offline.",
+  "description": "Is this message real? Paste it to see the warning signs of a scam. Free, private, no account, and works offline.",
   "id": "/mil-app.html",
   "start_url": "/mil-app.html",
   "scope": "/",
@@ -15,8 +15,9 @@
     { "src": "/assets/mil-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/assets/mil-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "share_target": { "action": "/check-shared", "method": "POST", "enctype": "multipart/form-data", "params": { "title": "title", "text": "text", "url": "url" } },
   "shortcuts": [
-    { "name": "Check a post", "url": "/mil-app.html#check" },
+    { "name": "Check a message", "url": "/mil-app.html#check" },
     { "name": "Trust Trail", "url": "/mil-app.html#trail" }
   ]
 }
