@@ -343,46 +343,84 @@
 /* (no video any more, so the pause button is hidden too) */
 .hp-hero-single .hp-controls { display: none; }
 
-/* MIL Lab framework: one example message followed through the four steps. All drawn with text, no pictures. */
-.mf-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; margin: 32px 0 0; padding: 0; list-style: none; }
-.mf-steps > li { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; min-width: 0; }
-.mf-show { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 236px; box-sizing: border-box; padding: 20px; border-radius: 18px; background: #f9edf2; }
-.mf-show p, .mf-show dl, .mf-show dd, .mf-show ul { margin: 0; padding: 0; }
-.mf-show small { display: block; color: #6b5560; font-size: 13px; line-height: 1.4; }
-.mf-msg { padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: #fff; box-shadow: 0 6px 18px rgb(90 21 48 / 9%); }
-.mf-msg p { margin-top: 4px; color: var(--wx-ink); font-size: 16px; line-height: 1.6; }
-.mf-msg mark { padding: 1px 3px; border-radius: 3px; background: #ffdc7d; color: var(--wx-ink); font-weight: 700; }
-.mf-note { color: var(--wx-wine); font-size: 15px; font-weight: 700; }
-.mf-checks { display: grid; gap: 10px; }
-.mf-checks div { padding-bottom: 10px; border-bottom: 1px solid #e3c9d4; }
-.mf-checks dt { color: #6b5560; font-size: 13px; }
-.mf-checks dd { color: var(--wx-ink); font-size: 16px; font-weight: 600; }
-.mf-poster { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 176px; box-sizing: border-box; padding: 18px; border-bottom: 6px solid var(--wx-gold); border-radius: 10px; background: var(--wx-wine); }
-.mf-poster small { color: #fbe3ec; }
-.mf-poster small:first-child { color: #ffd876; font-weight: 700; }
-.mf-poster p { color: #fff; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
-.mf-share { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: center; }
-.mf-poster-small { min-height: 124px; padding: 12px; border-bottom-width: 4px; }
-.mf-poster-small p { font-size: 14px; }
-.mf-share ul { display: grid; gap: 0; list-style: none; }
-.mf-share li { padding: 10px 0; border-bottom: 1px solid #e3c9d4; color: var(--wx-ink); font-size: 15px; font-weight: 600; line-height: 1.3; }
-.mf-share li:last-child { border-bottom: 0; }
-.mf-steps h3 { position: relative; display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--wx-ink); font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
-.mf-steps h3::after { content: ""; flex: 1; height: 2px; margin-right: -28px; background: #e3c9d4; }
-.mf-steps > li:last-child h3::after { display: none; }
-.mf-steps h3 b { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--wx-wine); color: #fff; font-size: 16px; letter-spacing: 0; }
-.mf-steps > li > p { margin: 18px 0 0; color: var(--wx-text); font-size: 16px; line-height: 1.6; }
+/* MIL Lab framework infographic: four arrow panels, one example message. Drawings are inline SVG in mil-lab.html. */
+.mf-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 32px 0 0; padding: 0; list-style: none; }
+.mf-steps > li { min-width: 0; }
+.mf-panel { --tip: 26px; box-sizing: border-box; margin-right: calc(8px - var(--tip)); padding: 24px 36px 26px 44px; background: #fbe4ec; color: var(--wx-ink); clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%); }
+.mf-steps > li:first-child .mf-panel { padding-left: 24px; padding-right: 56px; border-radius: 22px 0 0 22px; clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%); }
+.mf-steps > li:last-child .mf-panel { margin-right: 0; padding-right: 18px; border-radius: 0 22px 22px 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--tip) 50%); }
+.mf-steps > li:nth-child(2) .mf-panel { background: #f3bfd1; }
+.mf-steps > li:nth-child(3) .mf-panel { background: var(--wx-gold); }
+.mf-steps > li:nth-child(4) .mf-panel { background: var(--wx-wine); color: #fff; }
+.mf-panel svg { display: block; width: 100%; height: auto; font-family: var(--font-ui); }
+.mf-panel h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; color: inherit; font-size: 27px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.mf-panel h3 b { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--wx-wine); color: #fff; font-size: 18px; letter-spacing: 0; }
+.mf-steps > li:nth-child(4) h3 b { background: #fff; color: var(--wx-wine); }
+.mf-steps > li > p { margin: 20px 0 0; padding: 0 24px 0 34px; color: var(--wx-text); font-size: 16px; line-height: 1.6; }
+.mf-steps > li:first-child > p { padding-left: 4px; }
+/* Each picture acts out its step once when it comes into view. The script in mil-lab.html adds mf-anim; without it, or with reduced motion, the finished picture shows. */
+.mf-a { transform-box: fill-box; transform-origin: center; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mf-anim .mf-a { animation: mf-pop .4s cubic-bezier(.2, .8, .3, 1) calc(var(--d, 0s) + var(--t, .1s)) both paused; }
+  .mf-anim .mf-lens { animation-name: mf-lens; animation-duration: 1s; }
+  .mf-anim .mf-stamp { --t: 1.8s; animation-name: mf-stamp; animation-duration: .3s; animation-timing-function: ease-in; }
+  .mf-anim .mf-draw { stroke-dasharray: 100; animation-name: mf-draw; animation-duration: .6s; }
+  .mf-anim .mf-write { animation-name: mf-write; animation-duration: .45s; animation-timing-function: linear; }
+  .mf-anim .mf-pencil { --t: .5s; animation-name: mf-pencil; animation-duration: 1.9s; animation-timing-function: ease-in-out; }
+  .mf-anim.mf-go .mf-a { animation-play-state: running; }
+}
+@media screen and (min-width: 1081px) {
+  .mf-steps > li:nth-child(2) { --d: 1.3s; }
+  .mf-steps > li:nth-child(3) { --d: 3.3s; }
+  .mf-steps > li:nth-child(4) { --d: 5.5s; }
+}
+@keyframes mf-pop { from { opacity: 0; transform: scale(.3); } }
+@keyframes mf-lens { from { transform: translate(-95px, -62px); } }
+@keyframes mf-stamp { from { opacity: 0; transform: scale(2.2); } }
+@keyframes mf-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes mf-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mf-pencil { 0% { transform: translate(-108px, -84px); } 22% { transform: translate(-10px, -84px); } 26% { transform: translate(-118px, -56px); } 48% { transform: translate(8px, -56px); } 52% { transform: translate(-96px, -28px); } 74% { transform: translate(-22px, -28px); } }
 @media (max-width: 1080px) {
-  .mf-steps { grid-template-columns: 1fr 1fr; }
-  .mf-steps > li { margin-bottom: 36px; }
-  .mf-steps > li:nth-child(2) h3::after { display: none; }
+  .mf-steps { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+  .mf-steps > li .mf-panel, .mf-steps > li:first-child .mf-panel, .mf-steps > li:last-child .mf-panel { margin: 0; padding: 24px; border-radius: 22px; clip-path: none; }
+  .mf-steps > li > p, .mf-steps > li:first-child > p { margin-top: 16px; padding: 0 4px; }
 }
 @media (max-width: 600px) {
   .mf-steps { grid-template-columns: 1fr; }
-  .mf-show { min-height: 0; }
-  .mf-steps h3::after { display: none; }
-  .mf-poster { min-height: 150px; }
-  .mf-poster-small { min-height: 124px; }
+  .mf-panel svg { max-width: 320px; margin: 0 auto; }
+}
+
+/* MIL Lab: the four steps as a loop. One 12-second round, 3 seconds per step; runs only while on screen. */
+.ml-loop { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 72px; }
+.ml-loop svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; font-family: var(--font-ui); }
+.ml-text h3 { margin: 0 0 12px; color: var(--wx-ink); font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.ml-text p { margin: 0 0 20px; color: var(--wx-text); font-size: 17px; line-height: 1.6; }
+.ml-text ol { display: grid; gap: 4px; margin: 0 0 0 -16px; padding: 0; list-style: none; }
+.ml-text li { padding: 12px 16px; border-radius: 12px; color: var(--wx-text); font-size: 17px; line-height: 1.5; }
+.ml-text li b { color: var(--wx-wine); font-weight: 800; }
+.ml-pause { min-height: 44px; margin-top: 16px; padding: 0 18px; border: 1px solid var(--wx-line-strong); border-radius: 10px; background: #fff; color: var(--wx-wine); font: 700 15px/1 var(--font-ui); cursor: pointer; }
+.ml-pause:hover { background: var(--wx-soft); }
+.ml-pause[hidden], .ml-run { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ml-anim .ml-run { display: block; transform-box: view-box; transform-origin: 360px 320px; animation: ml-turn 12s ease-in-out infinite paused; }
+  .ml-anim .ml-up { animation: ml-unturn 12s ease-in-out infinite paused; }
+  .ml-anim .ml-face { opacity: 0; animation: ml-face 12s linear calc(var(--i) * 3s - 11.4s) infinite paused; }
+  .ml-anim .ml-node { animation: ml-node 12s ease-out calc(var(--i) * 3s - 12s) infinite paused; }
+  .ml-anim .ml-lab { animation: ml-lab 12s linear calc(var(--i) * 3s - 11s) infinite paused; }
+  .ml-anim li { animation: ml-line 12s linear calc(var(--i) * 3s - 12s) infinite paused; }
+  .ml-anim.ml-go:not(.ml-stop) :is(.ml-run, .ml-up, .ml-face, .ml-node, .ml-lab, li) { animation-play-state: running; }
+}
+@keyframes ml-turn { 0%, 10% { transform: rotate(0); } 25%, 35% { transform: rotate(90deg); } 50%, 60% { transform: rotate(180deg); } 75%, 85% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+@keyframes ml-unturn { 0%, 10% { transform: rotate(0); } 25%, 35% { transform: rotate(-90deg); } 50%, 60% { transform: rotate(-180deg); } 75%, 85% { transform: rotate(-270deg); } 100% { transform: rotate(-360deg); } }
+@keyframes ml-face { 0%, 25% { opacity: 1; } 25.01%, 100% { opacity: 0; } }
+@keyframes ml-node { 0% { transform: scale(1); } 3% { transform: scale(1.14); } 9%, 100% { transform: scale(1); } }
+@keyframes ml-lab { 0%, 22% { opacity: 1; } 27%, 96% { opacity: .8; } 100% { opacity: 1; } }
+@keyframes ml-line { 0% { background: transparent; } 2%, 23% { background: #fbe4ec; } 26%, 100% { background: transparent; } }
+@media (max-width: 860px) {
+  .ml-loop { grid-template-columns: 1fr; gap: 28px; margin-top: 52px; }
+  .ml-text ol { margin-left: 0; }
+  .ml-text li { padding: 10px 12px; }
+  .ml-text h3 { font-size: 26px; }
 }
 
 /* Impact page: "Impact by the numbers" in whitish light wine (owner request), dark text */
